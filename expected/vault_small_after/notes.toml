@@ -1,0 +1,21 @@
+[project]
+include_globs = ["**/*.md"]
+exclude_globs = [".notes/**", ".git/**"]
+
+[profile]
+name = "obsidian"
+
+[tags]
+canonical = "frontmatter"
+style = "kebab"
+case = "lower"
+aliases = { ML = "machine-learning", "machine_learning" = "machine-learning" }
+
+[links]
+canonical = "wiki"
+validate_anchors = true
+autofix_broken = false
+
+[assets]
+assets_dir = "Assets"
+

@@ -1,0 +1,7 @@
+node_modules
+dist
+.notes
+tmp
+
+!expected/vault_small_after/.notes/
+!expected/vault_small_after/.notes/**

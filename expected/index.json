@@ -1,0 +1,1105 @@
+{
+  "notes": [
+    {
+      "attachments": [],
+      "frontmatter": {
+        "data": {
+          "aliases": [
+            "ML"
+          ],
+          "tags": [
+            "ML",
+            "deep_learning"
+          ],
+          "title": "Machine Learning"
+        },
+        "exists": true,
+        "rawSpan": {
+          "end": 68,
+          "start": 4
+        },
+        "rawText": "title: Machine Learning\ntags: [ML, deep_learning]\naliases: [ML]\n"
+      },
+      "headings": [
+        {
+          "anchor": "machine-learning",
+          "level": 1,
+          "span": {
+            "end": 91,
+            "start": 73
+          },
+          "text": "Machine Learning"
+        }
+      ],
+      "id": "Concepts/Machine Learning.md",
+      "inlineTags": [],
+      "links": [
+        {
+          "aliasText": " Vector ",
+          "anchorRaw": null,
+          "embed": false,
+          "raw": "[[ Concepts/Vector_DB | Vector ]]",
+          "resolved": {
+            "anchor": null,
+            "noteId": "Concepts/Vector_DB.md",
+            "path": "Concepts/Vector_DB.md",
+            "status": "ok"
+          },
+          "span": {
+            "end": 154,
+            "start": 121
+          },
+          "targetRaw": " Concepts/Vector_DB ",
+          "type": "wiki"
+        }
+      ],
+      "meta": {
+        "absPath": "tmp/vault_run/Concepts/Machine Learning.md",
+        "contentHash": "0472ebbda5ee4139dc8a9284ccfcd9c003d049e7e493c1f8e667e649d09edde0",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Concepts/Machine Learning.md",
+        "size": 155
+      },
+      "title": "Machine Learning"
+    },
+    {
+      "attachments": [],
+      "frontmatter": {
+        "data": {
+          "tags": [
+            "Vector_DB"
+          ],
+          "title": "Vector DB"
+        },
+        "exists": true,
+        "rawSpan": {
+          "end": 39,
+          "start": 4
+        },
+        "rawText": "title: Vector DB\ntags: [Vector_DB]\n"
+      },
+      "headings": [
+        {
+          "anchor": "vector-db",
+          "level": 1,
+          "span": {
+            "end": 55,
+            "start": 44
+          },
+          "text": "Vector DB"
+        }
+      ],
+      "id": "Concepts/Vector_DB.md",
+      "inlineTags": [],
+      "links": [
+        {
+          "raw": "[Faiss][faiss]",
+          "resolved": {
+            "status": "ignored"
+          },
+          "span": {
+            "end": 125,
+            "start": 111
+          },
+          "targetRaw": "faiss",
+          "type": "ref"
+        }
+      ],
+      "meta": {
+        "absPath": "tmp/vault_run/Concepts/Vector_DB.md",
+        "contentHash": "34e8ab1aea95f82cd9f650d713cbda45a5527e87296551abf8c25c29c97079d4",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Concepts/Vector_DB.md",
+        "size": 179
+      },
+      "title": "Vector DB"
+    },
+    {
+      "attachments": [],
+      "frontmatter": {
+        "data": {
+          "aliases": [
+            "Getting Started"
+          ],
+          "title": "Intro"
+        },
+        "exists": true,
+        "rawSpan": {
+          "end": 44,
+          "start": 4
+        },
+        "rawText": "title: Intro\naliases: [Getting Started]\n"
+      },
+      "headings": [
+        {
+          "anchor": "intro",
+          "level": 1,
+          "span": {
+            "end": 56,
+            "start": 49
+          },
+          "text": "Intro"
+        }
+      ],
+      "id": "Guides/Intro.md",
+      "inlineTags": [],
+      "links": [
+        {
+          "aliasText": null,
+          "anchorRaw": "Overview",
+          "embed": false,
+          "raw": "[[Guides/Project Alpha#Overview]]",
+          "resolved": {
+            "anchor": "overview",
+            "noteId": "Guides/Project Alpha.md",
+            "path": "Guides/Project Alpha.md",
+            "status": "ok"
+          },
+          "span": {
+            "end": 127,
+            "start": 94
+          },
+          "targetRaw": "Guides/Project Alpha",
+          "type": "wiki"
+        }
+      ],
+      "meta": {
+        "absPath": "tmp/vault_run/Guides/Intro.md",
+        "contentHash": "f42aa2e50f6fb867b4c0ec4273b83ac54fc99531e49f918f08e0c1d32caf6d83",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Guides/Intro.md",
+        "size": 129
+      },
+      "title": "Intro"
+    },
+    {
+      "attachments": [],
+      "frontmatter": {
+        "data": {
+          "tag": [
+            "Project",
+            "ML"
+          ],
+          "title": "Project Alpha"
+        },
+        "exists": true,
+        "rawSpan": {
+          "end": 80,
+          "start": 4
+        },
+        "rawText": "title: Project Alpha\ntag: [Project, ML]   # FM-010 + TAG-001/TAG-020 가능\n"
+      },
+      "headings": [
+        {
+          "anchor": "project-alpha",
+          "level": 1,
+          "span": {
+            "end": 100,
+            "start": 85
+          },
+          "text": "Project Alpha"
+        },
+        {
+          "anchor": "overview",
+          "level": 2,
+          "span": {
+            "end": 113,
+            "start": 102
+          },
+          "text": "Overview"
+        },
+        {
+          "anchor": "overview-1",
+          "level": 2,
+          "span": {
+            "end": 147,
+            "start": 136
+          },
+          "text": "Overview"
+        }
+      ],
+      "id": "Guides/Project Alpha.md",
+      "inlineTags": [],
+      "links": [
+        {
+          "aliasText": null,
+          "anchorRaw": null,
+          "embed": false,
+          "raw": "[[Concepts/Machine Learning]]",
+          "resolved": {
+            "anchor": null,
+            "noteId": "Concepts/Machine Learning.md",
+            "path": "Concepts/Machine Learning.md",
+            "status": "ok"
+          },
+          "span": {
+            "end": 237,
+            "start": 208
+          },
+          "targetRaw": "Concepts/Machine Learning",
+          "type": "wiki"
+        }
+      ],
+      "meta": {
+        "absPath": "tmp/vault_run/Guides/Project Alpha.md",
+        "contentHash": "55e94abaeeff808caaf3edadc036e2e499bd2eefdc55b5ed92db82685f7c05fb",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Guides/Project Alpha.md",
+        "size": 239
+      },
+      "title": "Project Alpha"
+    },
+    {
+      "attachments": [],
+      "frontmatter": {
+        "exists": false
+      },
+      "headings": [
+        {
+          "anchor": "bad-name",
+          "level": 1,
+          "span": {
+            "end": 10,
+            "start": 0
+          },
+          "text": "Bad Name"
+        }
+      ],
+      "id": "Inbox/Bad Name.md",
+      "inlineTags": [],
+      "links": [],
+      "meta": {
+        "absPath": "tmp/vault_run/Inbox/Bad Name.md",
+        "contentHash": "fbe8e801fa546d17adef5a6b83b7394b40cf06592a4f74b1ea30411dbe10de92",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Inbox/Bad Name.md",
+        "size": 102
+      },
+      "title": "Bad Name"
+    },
+    {
+      "attachments": [],
+      "frontmatter": {
+        "data": {
+          "tags": [
+            "daily",
+            "Journal"
+          ]
+        },
+        "exists": true,
+        "rawSpan": {
+          "end": 29,
+          "start": 5
+        },
+        "rawText": "tags: [daily, Journal]\r\n"
+      },
+      "headings": [
+        {
+          "anchor": "daily-2025-12-20",
+          "level": 1,
+          "span": {
+            "end": 54,
+            "start": 36
+          },
+          "text": "Daily 2025-12-20"
+        }
+      ],
+      "id": "Inbox/Daily 2025-12-20.md",
+      "inlineTags": [
+        {
+          "normalized": "vector-db",
+          "raw": "Vector_DB",
+          "span": {
+            "end": 87,
+            "start": 77
+          },
+          "usedAlias": false
+        }
+      ],
+      "links": [
+        {
+          "aliasText": null,
+          "anchorRaw": null,
+          "embed": false,
+          "raw": "[[Concepts/Vector_DB]]",
+          "resolved": {
+            "anchor": null,
+            "noteId": "Concepts/Vector_DB.md",
+            "path": "Concepts/Vector_DB.md",
+            "status": "ok"
+          },
+          "span": {
+            "end": 135,
+            "start": 113
+          },
+          "targetRaw": "Concepts/Vector_DB",
+          "type": "wiki"
+        }
+      ],
+      "meta": {
+        "absPath": "tmp/vault_run/Inbox/Daily 2025-12-20.md",
+        "contentHash": "57db0b0b888bd0bd8697debf3766c2e1c52a97dc2da73d11f03871cd221df476",
+        "encoding": "utf8-bom",
+        "eol": "CRLF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Inbox/Daily 2025-12-20.md",
+        "size": 140
+      },
+      "title": "Daily 2025-12-20"
+    },
+    {
+      "attachments": [
+        {
+          "exists": true,
+          "kind": "image",
+          "path": "Assets/diagram.png",
+          "span": {
+            "end": 304,
+            "start": 274
+          }
+        }
+      ],
+      "frontmatter": {
+        "exists": false
+      },
+      "headings": [
+        {
+          "anchor": "intro",
+          "level": 1,
+          "span": {
+            "end": 7,
+            "start": 0
+          },
+          "text": "Intro"
+        }
+      ],
+      "id": "Intro.md",
+      "inlineTags": [
+        {
+          "normalized": "machine-learning",
+          "raw": "ML",
+          "span": {
+            "end": 53,
+            "start": 50
+          },
+          "usedAlias": true
+        },
+        {
+          "normalized": "machine-learning",
+          "raw": "machine_learning",
+          "span": {
+            "end": 71,
+            "start": 54
+          },
+          "usedAlias": true
+        }
+      ],
+      "links": [
+        {
+          "aliasText": null,
+          "anchorRaw": null,
+          "embed": false,
+          "raw": "[[Intro]]",
+          "resolved": {
+            "candidates": [
+              {
+                "noteId": "Guides/Intro.md",
+                "path": "Guides/Intro.md",
+                "score": 110,
+                "title": "Intro"
+              },
+              {
+                "noteId": "Intro.md",
+                "path": "Intro.md",
+                "score": 110,
+                "title": "Intro"
+              }
+            ],
+            "status": "ambiguous"
+          },
+          "span": {
+            "end": 102,
+            "start": 93
+          },
+          "targetRaw": "Intro",
+          "type": "wiki"
+        },
+        {
+          "aliasText": null,
+          "anchorRaw": null,
+          "embed": false,
+          "raw": "[[Missing Note]]",
+          "resolved": {
+            "candidates": [],
+            "reason": "missing_note",
+            "status": "broken"
+          },
+          "span": {
+            "end": 134,
+            "start": 118
+          },
+          "targetRaw": "Missing Note",
+          "type": "wiki"
+        },
+        {
+          "aliasText": null,
+          "anchorRaw": "Nonexistent Section",
+          "embed": false,
+          "raw": "[[Guides/Project Alpha#Nonexistent Section]]",
+          "resolved": {
+            "candidates": [
+              {
+                "noteId": "Guides/Project Alpha.md",
+                "path": "Guides/Project Alpha.md",
+                "score": 1000,
+                "title": "Project Alpha"
+              }
+            ],
+            "reason": "missing_anchor",
+            "status": "broken"
+          },
+          "span": {
+            "end": 196,
+            "start": 152
+          },
+          "targetRaw": "Guides/Project Alpha",
+          "type": "wiki"
+        },
+        {
+          "aliasText": " Alpha Overview",
+          "anchorRaw": "Overview ",
+          "embed": false,
+          "raw": "[[Guides/Project Alpha #Overview | Alpha Overview]]",
+          "resolved": {
+            "anchor": "overview",
+            "noteId": "Guides/Project Alpha.md",
+            "path": "Guides/Project Alpha.md",
+            "status": "ok"
+          },
+          "span": {
+            "end": 265,
+            "start": 214
+          },
+          "targetRaw": "Guides/Project Alpha ",
+          "type": "wiki"
+        },
+        {
+          "raw": "![Diagram](Assets/diagram.png)",
+          "resolved": {
+            "status": "ignored"
+          },
+          "span": {
+            "end": 304,
+            "start": 274
+          },
+          "targetRaw": "Assets/diagram.png",
+          "type": "image"
+        }
+      ],
+      "meta": {
+        "absPath": "tmp/vault_run/Intro.md",
+        "contentHash": "e7175e440688d4ea690293a5283a0501ffc74676b765b831268ff190f3d0b5e0",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Intro.md",
+        "size": 306
+      },
+      "title": "Intro"
+    },
+    {
+      "attachments": [],
+      "frontmatter": {
+        "data": {
+          "aliases": [
+            "Getting Started"
+          ],
+          "title": "Start Here"
+        },
+        "exists": true,
+        "rawSpan": {
+          "end": 49,
+          "start": 4
+        },
+        "rawText": "title: Start Here\naliases: [Getting Started]\n"
+      },
+      "headings": [
+        {
+          "anchor": "start-here",
+          "level": 1,
+          "span": {
+            "end": 66,
+            "start": 54
+          },
+          "text": "Start Here"
+        }
+      ],
+      "id": "Notes/Alias Collision.md",
+      "inlineTags": [],
+      "links": [],
+      "meta": {
+        "absPath": "tmp/vault_run/Notes/Alias Collision.md",
+        "contentHash": "c8340b7baeecf2fef25029501b9b1e62be0e6e03d2630d2b1554c27eac7e215b",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Notes/Alias Collision.md",
+        "size": 120
+      },
+      "title": "Start Here"
+    },
+    {
+      "attachments": [
+        {
+          "exists": false,
+          "kind": "image",
+          "path": "Assets/missing.png",
+          "span": {
+            "end": 50,
+            "start": 20
+          }
+        }
+      ],
+      "frontmatter": {
+        "exists": false
+      },
+      "headings": [
+        {
+          "anchor": "broken-asset-ref",
+          "level": 1,
+          "span": {
+            "end": 18,
+            "start": 0
+          },
+          "text": "Broken Asset Ref"
+        }
+      ],
+      "id": "Notes/Broken Asset Ref.md",
+      "inlineTags": [],
+      "links": [
+        {
+          "raw": "![Missing](Assets/missing.png)",
+          "resolved": {
+            "status": "ignored"
+          },
+          "span": {
+            "end": 50,
+            "start": 20
+          },
+          "targetRaw": "Assets/missing.png",
+          "type": "image"
+        }
+      ],
+      "meta": {
+        "absPath": "tmp/vault_run/Notes/Broken Asset Ref.md",
+        "contentHash": "b11b9aaa148d3c729a99e321cf67c74d48070b1b96e53efc4a01ee298dd5704c",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Notes/Broken Asset Ref.md",
+        "size": 52
+      },
+      "title": "Broken Asset Ref"
+    },
+    {
+      "attachments": [],
+      "frontmatter": {
+        "exists": false
+      },
+      "headings": [
+        {
+          "anchor": "codeblock",
+          "level": 1,
+          "span": {
+            "end": 11,
+            "start": 0
+          },
+          "text": "CodeBlock"
+        }
+      ],
+      "id": "Notes/CodeBlock.md",
+      "inlineTags": [
+        {
+          "normalized": "machine-learning",
+          "raw": "ML",
+          "span": {
+            "end": 91,
+            "start": 88
+          },
+          "usedAlias": true
+        }
+      ],
+      "links": [],
+      "meta": {
+        "absPath": "tmp/vault_run/Notes/CodeBlock.md",
+        "contentHash": "3ec459704145fb2b25b59c870abcb58589fe91e933e40c15c38f6d802376a48f",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Notes/CodeBlock.md",
+        "size": 93
+      },
+      "title": "CodeBlock"
+    },
+    {
+      "attachments": [
+        {
+          "exists": true,
+          "kind": "image",
+          "path": "Assets/diagram.png",
+          "span": {
+            "end": 56,
+            "start": 33
+          }
+        }
+      ],
+      "frontmatter": {
+        "exists": false
+      },
+      "headings": [
+        {
+          "anchor": "embeds",
+          "level": 1,
+          "span": {
+            "end": 8,
+            "start": 0
+          },
+          "text": "Embeds"
+        }
+      ],
+      "id": "Notes/Embeds.md",
+      "inlineTags": [],
+      "links": [
+        {
+          "aliasText": null,
+          "anchorRaw": null,
+          "embed": true,
+          "raw": "![[Assets/diagram.png]]",
+          "resolved": {
+            "candidates": [],
+            "reason": "missing_note",
+            "status": "broken"
+          },
+          "span": {
+            "end": 56,
+            "start": 33
+          },
+          "targetRaw": "Assets/diagram.png",
+          "type": "wiki"
+        },
+        {
+          "aliasText": null,
+          "anchorRaw": null,
+          "embed": true,
+          "raw": "![[Intro]]",
+          "resolved": {
+            "candidates": [
+              {
+                "noteId": "Guides/Intro.md",
+                "path": "Guides/Intro.md",
+                "score": 110,
+                "title": "Intro"
+              },
+              {
+                "noteId": "Intro.md",
+                "path": "Intro.md",
+                "score": 110,
+                "title": "Intro"
+              }
+            ],
+            "status": "ambiguous"
+          },
+          "span": {
+            "end": 87,
+            "start": 77
+          },
+          "targetRaw": "Intro",
+          "type": "wiki"
+        }
+      ],
+      "meta": {
+        "absPath": "tmp/vault_run/Notes/Embeds.md",
+        "contentHash": "70978ebf12dfdfc89bb4c42dbaaff8b8b0019d34a99a38924b55d3062e05f235",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Notes/Embeds.md",
+        "size": 89
+      },
+      "title": "Embeds"
+    },
+    {
+      "attachments": [],
+      "frontmatter": {
+        "data": {
+          "tags": [
+            "ML",
+            "deep_learning"
+          ],
+          "title": "Multi Tags"
+        },
+        "exists": true,
+        "rawSpan": {
+          "end": 69,
+          "start": 4
+        },
+        "rawText": "title: Multi Tags\ntags:\n  - ML\n  - deep_learning  # keep comment\n"
+      },
+      "headings": [
+        {
+          "anchor": "multi-tags",
+          "level": 1,
+          "span": {
+            "end": 86,
+            "start": 74
+          },
+          "text": "Multi Tags"
+        }
+      ],
+      "id": "Notes/Frontmatter Multiline.md",
+      "inlineTags": [
+        {
+          "normalized": "machine-learning",
+          "raw": "machine_learning",
+          "span": {
+            "end": 113,
+            "start": 96
+          },
+          "usedAlias": true
+        }
+      ],
+      "links": [],
+      "meta": {
+        "absPath": "tmp/vault_run/Notes/Frontmatter Multiline.md",
+        "contentHash": "e672d73f778dd946be635907f462192f9460a67724300eaecf3cff307a678d9d",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Notes/Frontmatter Multiline.md",
+        "size": 115
+      },
+      "title": "Multi Tags"
+    },
+    {
+      "attachments": [],
+      "frontmatter": {
+        "exists": false
+      },
+      "headings": [
+        {
+          "anchor": "한글-태그",
+          "level": 1,
+          "span": {
+            "end": 15,
+            "start": 0
+          },
+          "text": "한글 태그"
+        }
+      ],
+      "id": "Notes/Korean.md",
+      "inlineTags": [
+        {
+          "normalized": "머신러닝",
+          "raw": "머신러닝",
+          "span": {
+            "end": 55,
+            "start": 42
+          },
+          "usedAlias": false
+        },
+        {
+          "normalized": "machine-learning",
+          "raw": "ML",
+          "span": {
+            "end": 59,
+            "start": 56
+          },
+          "usedAlias": true
+        }
+      ],
+      "links": [],
+      "meta": {
+        "absPath": "tmp/vault_run/Notes/Korean.md",
+        "contentHash": "a8e7f5d91de1339aaed61b93ff9e88d502f982d9c458b7189b288aea7b4d44ed",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Notes/Korean.md",
+        "size": 61
+      },
+      "title": "한글 태그"
+    },
+    {
+      "attachments": [],
+      "frontmatter": {
+        "exists": false
+      },
+      "headings": [
+        {
+          "anchor": "markdown-links",
+          "level": 1,
+          "span": {
+            "end": 16,
+            "start": 0
+          },
+          "text": "Markdown Links"
+        }
+      ],
+      "id": "Notes/Markdown Links.md",
+      "inlineTags": [],
+      "links": [],
+      "meta": {
+        "absPath": "tmp/vault_run/Notes/Markdown Links.md",
+        "contentHash": "9bdb7c56685f46f4129d4f425dd7d20adb8bdaa90568feb6e38ab749b898e1b9",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Notes/Markdown Links.md",
+        "size": 18
+      },
+      "title": "Markdown Links"
+    },
+    {
+      "attachments": [],
+      "frontmatter": {
+        "exists": false
+      },
+      "headings": [
+        {
+          "anchor": "nonewline",
+          "level": 1,
+          "span": {
+            "end": 11,
+            "start": 0
+          },
+          "text": "NoNewline"
+        }
+      ],
+      "id": "Notes/NoFrontmatterNoNewline.md",
+      "inlineTags": [
+        {
+          "normalized": "machine-learning",
+          "raw": "ML",
+          "span": {
+            "end": 28,
+            "start": 25
+          },
+          "usedAlias": true
+        }
+      ],
+      "links": [],
+      "meta": {
+        "absPath": "tmp/vault_run/Notes/NoFrontmatterNoNewline.md",
+        "contentHash": "72f3419e29b20dbc316b9cec238ad5c0bffb5fb5720f2d7c12ad93fdfd43594e",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": false,
+        "mtimeMs": 0,
+        "path": "Notes/NoFrontmatterNoNewline.md",
+        "size": 28
+      },
+      "title": "NoNewline"
+    },
+    {
+      "attachments": [],
+      "frontmatter": {
+        "exists": false
+      },
+      "headings": [
+        {
+          "anchor": "orphan",
+          "level": 1,
+          "span": {
+            "end": 8,
+            "start": 0
+          },
+          "text": "Orphan"
+        }
+      ],
+      "id": "Notes/Orphan.md",
+      "inlineTags": [
+        {
+          "normalized": "machine-learning",
+          "raw": "machine_learning",
+          "span": {
+            "end": 52,
+            "start": 35
+          },
+          "usedAlias": true
+        }
+      ],
+      "links": [],
+      "meta": {
+        "absPath": "tmp/vault_run/Notes/Orphan.md",
+        "contentHash": "2336187b94a4917773f7ccdb13b160555640a00254d6f01032a73697f06950d9",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Notes/Orphan.md",
+        "size": 54
+      },
+      "title": "Orphan"
+    },
+    {
+      "attachments": [],
+      "frontmatter": {
+        "exists": false
+      },
+      "headings": [
+        {
+          "anchor": "refs",
+          "level": 1,
+          "span": {
+            "end": 6,
+            "start": 0
+          },
+          "text": "Refs"
+        }
+      ],
+      "id": "Notes/Refs.md",
+      "inlineTags": [
+        {
+          "normalized": "machine-learning",
+          "raw": "ML",
+          "span": {
+            "end": 165,
+            "start": 162
+          },
+          "usedAlias": true
+        }
+      ],
+      "links": [
+        {
+          "raw": "[IntroRef][intro]",
+          "resolved": {
+            "status": "ignored"
+          },
+          "span": {
+            "end": 85,
+            "start": 68
+          },
+          "targetRaw": "intro",
+          "type": "ref"
+        },
+        {
+          "raw": "[OpenAI][oai]",
+          "resolved": {
+            "status": "ignored"
+          },
+          "span": {
+            "end": 129,
+            "start": 116
+          },
+          "targetRaw": "oai",
+          "type": "ref"
+        }
+      ],
+      "meta": {
+        "absPath": "tmp/vault_run/Notes/Refs.md",
+        "contentHash": "2d824c3f7df1f2954baa85db381585597ff44ef6236676f1e794f5bffd3561c6",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Notes/Refs.md",
+        "size": 167
+      },
+      "title": "Refs"
+    },
+    {
+      "attachments": [],
+      "frontmatter": {
+        "data": {
+          "tags": [
+            "tasks"
+          ]
+        },
+        "exists": true,
+        "rawSpan": {
+          "end": 18,
+          "start": 4
+        },
+        "rawText": "tags: [tasks]\n"
+      },
+      "headings": [
+        {
+          "anchor": "todo",
+          "level": 1,
+          "span": {
+            "end": 29,
+            "start": 23
+          },
+          "text": "Todo"
+        }
+      ],
+      "id": "Tasks/Todo.md",
+      "inlineTags": [
+        {
+          "normalized": "machine-learning",
+          "raw": "machine_learning",
+          "span": {
+            "end": 117,
+            "start": 100
+          },
+          "usedAlias": true
+        }
+      ],
+      "links": [
+        {
+          "raw": "[Machine](Concepts/Machine%20Learning.md)",
+          "resolved": {
+            "status": "ignored"
+          },
+          "span": {
+            "end": 83,
+            "start": 42
+          },
+          "targetRaw": "Concepts/Machine%20Learning.md",
+          "type": "md"
+        }
+      ],
+      "meta": {
+        "absPath": "tmp/vault_run/Tasks/Todo.md",
+        "contentHash": "e32fd21f339e1e6374da97a90c31ff827eab6e7e0aa77fb601f871e48a298170",
+        "encoding": "utf8",
+        "eol": "LF",
+        "hasFinalNewline": true,
+        "mtimeMs": 0,
+        "path": "Tasks/Todo.md",
+        "size": 118
+      },
+      "title": "Todo"
+    }
+  ],
+  "run": {
+    "command": "scan",
+    "profile": "obsidian",
+    "root": "tmp/vault_run",
+    "version": "0.1"
+  }
+}

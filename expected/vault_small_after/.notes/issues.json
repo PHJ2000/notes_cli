@@ -1,0 +1,989 @@
+{
+  "issues": [
+    {
+      "fix": {
+        "action": "none",
+        "canAutoFix": false,
+        "risk": "low"
+      },
+      "message": "Unreferenced asset: Assets/unused.png",
+      "noteId": "asset:Assets/unused.png",
+      "path": "Assets/unused.png",
+      "ruleId": "AST-001",
+      "severity": "warn"
+    },
+    {
+      "data": {
+        "replacement": "[[Concepts/Vector_DB|Vector]]"
+      },
+      "fix": {
+        "action": "replace_span",
+        "canAutoFix": true,
+        "preview": {
+          "after": "[[Concepts/Vector_DB|Vector]]",
+          "before": "[[ Concepts/Vector_DB | Vector ]]"
+        },
+        "risk": "low"
+      },
+      "message": "Normalize wiki link spacing",
+      "noteId": "Concepts/Machine Learning.md",
+      "path": "Concepts/Machine Learning.md",
+      "ruleId": "LNK-020",
+      "severity": "warn",
+      "span": {
+        "end": 154,
+        "start": 121
+      }
+    },
+    {
+      "data": {
+        "patches": [
+          {
+            "replacement": "deep-learning",
+            "span": {
+              "end": 52,
+              "start": 39
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "preview": {
+          "after": "deep-learning",
+          "before": "deep_learning"
+        },
+        "risk": "low"
+      },
+      "message": "Normalize frontmatter tag deep_learning -> deep-learning",
+      "noteId": "Concepts/Machine Learning.md",
+      "path": "Concepts/Machine Learning.md",
+      "ruleId": "TAG-001",
+      "severity": "warn",
+      "span": {
+        "end": 52,
+        "start": 39
+      }
+    },
+    {
+      "data": {
+        "patches": [
+          {
+            "replacement": "machine-learning",
+            "span": {
+              "end": 37,
+              "start": 35
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "preview": {
+          "after": "machine-learning",
+          "before": "ML"
+        },
+        "risk": "low"
+      },
+      "message": "Replace frontmatter tag alias ML -> machine-learning",
+      "noteId": "Concepts/Machine Learning.md",
+      "path": "Concepts/Machine Learning.md",
+      "ruleId": "TAG-020",
+      "severity": "warn",
+      "span": {
+        "end": 37,
+        "start": 35
+      }
+    },
+    {
+      "data": {
+        "patches": [
+          {
+            "replacement": "vector-db",
+            "span": {
+              "end": 37,
+              "start": 28
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "preview": {
+          "after": "vector-db",
+          "before": "Vector_DB"
+        },
+        "risk": "low"
+      },
+      "message": "Normalize frontmatter tag Vector_DB -> vector-db",
+      "noteId": "Concepts/Vector_DB.md",
+      "path": "Concepts/Vector_DB.md",
+      "ruleId": "TAG-001",
+      "severity": "warn",
+      "span": {
+        "end": 37,
+        "start": 28
+      }
+    },
+    {
+      "data": {
+        "patches": [
+          {
+            "replacement": "tags",
+            "span": {
+              "end": 28,
+              "start": 25
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "preview": {
+          "after": "tags",
+          "before": "tag"
+        },
+        "risk": "low"
+      },
+      "message": "Rename frontmatter key tag: -> tags:",
+      "noteId": "Guides/Project Alpha.md",
+      "path": "Guides/Project Alpha.md",
+      "ruleId": "FM-010",
+      "severity": "warn",
+      "span": {
+        "end": 28,
+        "start": 25
+      }
+    },
+    {
+      "data": {
+        "patches": [
+          {
+            "replacement": "project",
+            "span": {
+              "end": 38,
+              "start": 31
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "preview": {
+          "after": "project",
+          "before": "Project"
+        },
+        "risk": "low"
+      },
+      "message": "Normalize frontmatter tag Project -> project",
+      "noteId": "Guides/Project Alpha.md",
+      "path": "Guides/Project Alpha.md",
+      "ruleId": "TAG-001",
+      "severity": "warn",
+      "span": {
+        "end": 38,
+        "start": 31
+      }
+    },
+    {
+      "data": {
+        "patches": [
+          {
+            "replacement": "machine-learning",
+            "span": {
+              "end": 42,
+              "start": 40
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "preview": {
+          "after": "machine-learning",
+          "before": "ML"
+        },
+        "risk": "low"
+      },
+      "message": "Replace frontmatter tag alias ML -> machine-learning",
+      "noteId": "Guides/Project Alpha.md",
+      "path": "Guides/Project Alpha.md",
+      "ruleId": "TAG-020",
+      "severity": "warn",
+      "span": {
+        "end": 42,
+        "start": 40
+      }
+    },
+    {
+      "fix": {
+        "action": "none",
+        "canAutoFix": false,
+        "risk": "low"
+      },
+      "message": "Inbox filename contains spaces",
+      "noteId": "Inbox/Bad Name.md",
+      "path": "Inbox/Bad Name.md",
+      "ruleId": "NAM-001",
+      "severity": "warn"
+    },
+    {
+      "data": {
+        "patches": [
+          {
+            "replacement": "journal",
+            "span": {
+              "end": 26,
+              "start": 19
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "preview": {
+          "after": "journal",
+          "before": "Journal"
+        },
+        "risk": "low"
+      },
+      "message": "Normalize frontmatter tag Journal -> journal",
+      "noteId": "Inbox/Daily 2025-12-20.md",
+      "path": "Inbox/Daily 2025-12-20.md",
+      "ruleId": "TAG-001",
+      "severity": "warn",
+      "span": {
+        "end": 26,
+        "start": 19
+      }
+    },
+    {
+      "data": {
+        "replacement": "#vector-db"
+      },
+      "fix": {
+        "action": "replace_span",
+        "canAutoFix": true,
+        "preview": {
+          "after": "#vector-db",
+          "before": "#Vector_DB"
+        },
+        "risk": "low"
+      },
+      "message": "Normalize tag #Vector_DB -> #vector-db",
+      "noteId": "Inbox/Daily 2025-12-20.md",
+      "path": "Inbox/Daily 2025-12-20.md",
+      "ruleId": "TAG-001",
+      "severity": "warn",
+      "span": {
+        "end": 87,
+        "start": 77
+      }
+    },
+    {
+      "data": {
+        "missing": [
+          "vector-db"
+        ],
+        "patches": [
+          {
+            "replacement": ", vector-db",
+            "span": {
+              "end": 26,
+              "start": 26
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "risk": "low"
+      },
+      "message": "Insert missing frontmatter tags: vector-db",
+      "noteId": "Inbox/Daily 2025-12-20.md",
+      "path": "Inbox/Daily 2025-12-20.md",
+      "ruleId": "TAG-010",
+      "severity": "warn",
+      "span": {
+        "end": 26,
+        "start": 26
+      }
+    },
+    {
+      "data": {
+        "candidates": [],
+        "reason": "missing_note"
+      },
+      "fix": {
+        "action": "none",
+        "canAutoFix": false,
+        "risk": "high"
+      },
+      "message": "Broken wiki link (missing_note): Missing Note",
+      "noteId": "Intro.md",
+      "path": "Intro.md",
+      "ruleId": "LNK-010",
+      "severity": "error",
+      "span": {
+        "end": 134,
+        "start": 118
+      }
+    },
+    {
+      "data": {
+        "candidates": [
+          {
+            "noteId": "Guides/Project Alpha.md",
+            "path": "Guides/Project Alpha.md",
+            "score": 1000,
+            "title": "Project Alpha"
+          }
+        ],
+        "reason": "missing_anchor"
+      },
+      "fix": {
+        "action": "none",
+        "canAutoFix": false,
+        "risk": "high"
+      },
+      "message": "Broken wiki link (missing_anchor): Guides/Project Alpha",
+      "noteId": "Intro.md",
+      "path": "Intro.md",
+      "ruleId": "LNK-010",
+      "severity": "error",
+      "span": {
+        "end": 196,
+        "start": 152
+      }
+    },
+    {
+      "data": {
+        "replacement": "[[Guides/Project Alpha#Overview|Alpha Overview]]"
+      },
+      "fix": {
+        "action": "replace_span",
+        "canAutoFix": true,
+        "preview": {
+          "after": "[[Guides/Project Alpha#Overview|Alpha Overview]]",
+          "before": "[[Guides/Project Alpha #Overview | Alpha Overview]]"
+        },
+        "risk": "low"
+      },
+      "message": "Normalize wiki link spacing",
+      "noteId": "Intro.md",
+      "path": "Intro.md",
+      "ruleId": "LNK-020",
+      "severity": "warn",
+      "span": {
+        "end": 265,
+        "start": 214
+      }
+    },
+    {
+      "data": {
+        "candidates": [
+          {
+            "noteId": "Guides/Intro.md",
+            "path": "Guides/Intro.md",
+            "score": 110,
+            "title": "Intro"
+          },
+          {
+            "noteId": "Intro.md",
+            "path": "Intro.md",
+            "score": 110,
+            "title": "Intro"
+          }
+        ]
+      },
+      "fix": {
+        "action": "none",
+        "canAutoFix": false,
+        "risk": "high"
+      },
+      "message": "Ambiguous wiki link: Intro",
+      "noteId": "Intro.md",
+      "path": "Intro.md",
+      "ruleId": "LNK-040",
+      "severity": "error",
+      "span": {
+        "end": 102,
+        "start": 93
+      }
+    },
+    {
+      "data": {
+        "missing": [
+          "machine-learning"
+        ],
+        "patches": [
+          {
+            "replacement": "---\ntags:\n  - machine-learning\n---\n\n",
+            "span": {
+              "end": 0,
+              "start": 0
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "risk": "low"
+      },
+      "message": "Insert missing frontmatter tags: machine-learning",
+      "noteId": "Intro.md",
+      "path": "Intro.md",
+      "ruleId": "TAG-010",
+      "severity": "warn",
+      "span": {
+        "end": 0,
+        "start": 0
+      }
+    },
+    {
+      "data": {
+        "replacement": "#machine-learning"
+      },
+      "fix": {
+        "action": "replace_span",
+        "canAutoFix": true,
+        "preview": {
+          "after": "#machine-learning",
+          "before": "#ML"
+        },
+        "risk": "low"
+      },
+      "message": "Replace tag alias #ML -> #machine-learning",
+      "noteId": "Intro.md",
+      "path": "Intro.md",
+      "ruleId": "TAG-020",
+      "severity": "warn",
+      "span": {
+        "end": 53,
+        "start": 50
+      }
+    },
+    {
+      "data": {
+        "replacement": "#machine-learning"
+      },
+      "fix": {
+        "action": "replace_span",
+        "canAutoFix": true,
+        "preview": {
+          "after": "#machine-learning",
+          "before": "#machine_learning"
+        },
+        "risk": "low"
+      },
+      "message": "Replace tag alias #machine_learning -> #machine-learning",
+      "noteId": "Intro.md",
+      "path": "Intro.md",
+      "ruleId": "TAG-020",
+      "severity": "warn",
+      "span": {
+        "end": 71,
+        "start": 54
+      }
+    },
+    {
+      "data": {
+        "asset": "Assets/missing.png",
+        "kind": "image"
+      },
+      "fix": {
+        "action": "none",
+        "canAutoFix": false,
+        "risk": "high"
+      },
+      "message": "Missing asset: Assets/missing.png",
+      "noteId": "Notes/Broken Asset Ref.md",
+      "path": "Notes/Broken Asset Ref.md",
+      "ruleId": "AST-001",
+      "severity": "error",
+      "span": {
+        "end": 50,
+        "start": 20
+      }
+    },
+    {
+      "data": {
+        "missing": [
+          "machine-learning"
+        ],
+        "patches": [
+          {
+            "replacement": "---\ntags:\n  - machine-learning\n---\n\n",
+            "span": {
+              "end": 0,
+              "start": 0
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "risk": "low"
+      },
+      "message": "Insert missing frontmatter tags: machine-learning",
+      "noteId": "Notes/CodeBlock.md",
+      "path": "Notes/CodeBlock.md",
+      "ruleId": "TAG-010",
+      "severity": "warn",
+      "span": {
+        "end": 0,
+        "start": 0
+      }
+    },
+    {
+      "data": {
+        "replacement": "#machine-learning"
+      },
+      "fix": {
+        "action": "replace_span",
+        "canAutoFix": true,
+        "preview": {
+          "after": "#machine-learning",
+          "before": "#ML"
+        },
+        "risk": "low"
+      },
+      "message": "Replace tag alias #ML -> #machine-learning",
+      "noteId": "Notes/CodeBlock.md",
+      "path": "Notes/CodeBlock.md",
+      "ruleId": "TAG-020",
+      "severity": "warn",
+      "span": {
+        "end": 91,
+        "start": 88
+      }
+    },
+    {
+      "data": {
+        "candidates": [],
+        "reason": "missing_note"
+      },
+      "fix": {
+        "action": "none",
+        "canAutoFix": false,
+        "risk": "high"
+      },
+      "message": "Broken wiki link (missing_note): Assets/diagram.png",
+      "noteId": "Notes/Embeds.md",
+      "path": "Notes/Embeds.md",
+      "ruleId": "LNK-010",
+      "severity": "error",
+      "span": {
+        "end": 56,
+        "start": 33
+      }
+    },
+    {
+      "data": {
+        "candidates": [
+          {
+            "noteId": "Guides/Intro.md",
+            "path": "Guides/Intro.md",
+            "score": 110,
+            "title": "Intro"
+          },
+          {
+            "noteId": "Intro.md",
+            "path": "Intro.md",
+            "score": 110,
+            "title": "Intro"
+          }
+        ]
+      },
+      "fix": {
+        "action": "none",
+        "canAutoFix": false,
+        "risk": "high"
+      },
+      "message": "Ambiguous wiki link: Intro",
+      "noteId": "Notes/Embeds.md",
+      "path": "Notes/Embeds.md",
+      "ruleId": "LNK-040",
+      "severity": "error",
+      "span": {
+        "end": 87,
+        "start": 77
+      }
+    },
+    {
+      "data": {
+        "patches": [
+          {
+            "replacement": "deep-learning",
+            "span": {
+              "end": 52,
+              "start": 39
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "preview": {
+          "after": "deep-learning",
+          "before": "deep_learning"
+        },
+        "risk": "low"
+      },
+      "message": "Normalize frontmatter tag deep_learning -> deep-learning",
+      "noteId": "Notes/Frontmatter Multiline.md",
+      "path": "Notes/Frontmatter Multiline.md",
+      "ruleId": "TAG-001",
+      "severity": "warn",
+      "span": {
+        "end": 52,
+        "start": 39
+      }
+    },
+    {
+      "data": {
+        "patches": [
+          {
+            "replacement": "machine-learning",
+            "span": {
+              "end": 34,
+              "start": 32
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "preview": {
+          "after": "machine-learning",
+          "before": "ML"
+        },
+        "risk": "low"
+      },
+      "message": "Replace frontmatter tag alias ML -> machine-learning",
+      "noteId": "Notes/Frontmatter Multiline.md",
+      "path": "Notes/Frontmatter Multiline.md",
+      "ruleId": "TAG-020",
+      "severity": "warn",
+      "span": {
+        "end": 34,
+        "start": 32
+      }
+    },
+    {
+      "data": {
+        "replacement": "#machine-learning"
+      },
+      "fix": {
+        "action": "replace_span",
+        "canAutoFix": true,
+        "preview": {
+          "after": "#machine-learning",
+          "before": "#machine_learning"
+        },
+        "risk": "low"
+      },
+      "message": "Replace tag alias #machine_learning -> #machine-learning",
+      "noteId": "Notes/Frontmatter Multiline.md",
+      "path": "Notes/Frontmatter Multiline.md",
+      "ruleId": "TAG-020",
+      "severity": "warn",
+      "span": {
+        "end": 113,
+        "start": 96
+      }
+    },
+    {
+      "data": {
+        "missing": [
+          "machine-learning",
+          "머신러닝"
+        ],
+        "patches": [
+          {
+            "replacement": "---\ntags:\n  - machine-learning\n  - 머신러닝\n---\n\n",
+            "span": {
+              "end": 0,
+              "start": 0
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "risk": "low"
+      },
+      "message": "Insert missing frontmatter tags: machine-learning, 머신러닝",
+      "noteId": "Notes/Korean.md",
+      "path": "Notes/Korean.md",
+      "ruleId": "TAG-010",
+      "severity": "warn",
+      "span": {
+        "end": 0,
+        "start": 0
+      }
+    },
+    {
+      "data": {
+        "replacement": "#machine-learning"
+      },
+      "fix": {
+        "action": "replace_span",
+        "canAutoFix": true,
+        "preview": {
+          "after": "#machine-learning",
+          "before": "#ML"
+        },
+        "risk": "low"
+      },
+      "message": "Replace tag alias #ML -> #machine-learning",
+      "noteId": "Notes/Korean.md",
+      "path": "Notes/Korean.md",
+      "ruleId": "TAG-020",
+      "severity": "warn",
+      "span": {
+        "end": 59,
+        "start": 56
+      }
+    },
+    {
+      "data": {
+        "missing": [
+          "machine-learning"
+        ],
+        "patches": [
+          {
+            "replacement": "---\ntags:\n  - machine-learning\n---\n\n",
+            "span": {
+              "end": 0,
+              "start": 0
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "risk": "low"
+      },
+      "message": "Insert missing frontmatter tags: machine-learning",
+      "noteId": "Notes/NoFrontmatterNoNewline.md",
+      "path": "Notes/NoFrontmatterNoNewline.md",
+      "ruleId": "TAG-010",
+      "severity": "warn",
+      "span": {
+        "end": 0,
+        "start": 0
+      }
+    },
+    {
+      "data": {
+        "replacement": "#machine-learning"
+      },
+      "fix": {
+        "action": "replace_span",
+        "canAutoFix": true,
+        "preview": {
+          "after": "#machine-learning",
+          "before": "#ML"
+        },
+        "risk": "low"
+      },
+      "message": "Replace tag alias #ML -> #machine-learning",
+      "noteId": "Notes/NoFrontmatterNoNewline.md",
+      "path": "Notes/NoFrontmatterNoNewline.md",
+      "ruleId": "TAG-020",
+      "severity": "warn",
+      "span": {
+        "end": 28,
+        "start": 25
+      }
+    },
+    {
+      "data": {
+        "missing": [
+          "machine-learning"
+        ],
+        "patches": [
+          {
+            "replacement": "---\ntags:\n  - machine-learning\n---\n\n",
+            "span": {
+              "end": 0,
+              "start": 0
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "risk": "low"
+      },
+      "message": "Insert missing frontmatter tags: machine-learning",
+      "noteId": "Notes/Orphan.md",
+      "path": "Notes/Orphan.md",
+      "ruleId": "TAG-010",
+      "severity": "warn",
+      "span": {
+        "end": 0,
+        "start": 0
+      }
+    },
+    {
+      "data": {
+        "replacement": "#machine-learning"
+      },
+      "fix": {
+        "action": "replace_span",
+        "canAutoFix": true,
+        "preview": {
+          "after": "#machine-learning",
+          "before": "#machine_learning"
+        },
+        "risk": "low"
+      },
+      "message": "Replace tag alias #machine_learning -> #machine-learning",
+      "noteId": "Notes/Orphan.md",
+      "path": "Notes/Orphan.md",
+      "ruleId": "TAG-020",
+      "severity": "warn",
+      "span": {
+        "end": 52,
+        "start": 35
+      }
+    },
+    {
+      "data": {
+        "missing": [
+          "machine-learning"
+        ],
+        "patches": [
+          {
+            "replacement": "---\ntags:\n  - machine-learning\n---\n\n",
+            "span": {
+              "end": 0,
+              "start": 0
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "risk": "low"
+      },
+      "message": "Insert missing frontmatter tags: machine-learning",
+      "noteId": "Notes/Refs.md",
+      "path": "Notes/Refs.md",
+      "ruleId": "TAG-010",
+      "severity": "warn",
+      "span": {
+        "end": 0,
+        "start": 0
+      }
+    },
+    {
+      "data": {
+        "replacement": "#machine-learning"
+      },
+      "fix": {
+        "action": "replace_span",
+        "canAutoFix": true,
+        "preview": {
+          "after": "#machine-learning",
+          "before": "#ML"
+        },
+        "risk": "low"
+      },
+      "message": "Replace tag alias #ML -> #machine-learning",
+      "noteId": "Notes/Refs.md",
+      "path": "Notes/Refs.md",
+      "ruleId": "TAG-020",
+      "severity": "warn",
+      "span": {
+        "end": 165,
+        "start": 162
+      }
+    },
+    {
+      "data": {
+        "missing": [
+          "machine-learning"
+        ],
+        "patches": [
+          {
+            "replacement": ", machine-learning",
+            "span": {
+              "end": 16,
+              "start": 16
+            }
+          }
+        ]
+      },
+      "fix": {
+        "action": "edit_frontmatter",
+        "canAutoFix": true,
+        "risk": "low"
+      },
+      "message": "Insert missing frontmatter tags: machine-learning",
+      "noteId": "Tasks/Todo.md",
+      "path": "Tasks/Todo.md",
+      "ruleId": "TAG-010",
+      "severity": "warn",
+      "span": {
+        "end": 16,
+        "start": 16
+      }
+    },
+    {
+      "data": {
+        "replacement": "#machine-learning"
+      },
+      "fix": {
+        "action": "replace_span",
+        "canAutoFix": true,
+        "preview": {
+          "after": "#machine-learning",
+          "before": "#machine_learning"
+        },
+        "risk": "low"
+      },
+      "message": "Replace tag alias #machine_learning -> #machine-learning",
+      "noteId": "Tasks/Todo.md",
+      "path": "Tasks/Todo.md",
+      "ruleId": "TAG-020",
+      "severity": "warn",
+      "span": {
+        "end": 117,
+        "start": 100
+      }
+    }
+  ],
+  "run": {
+    "command": "lint",
+    "profile": "obsidian",
+    "root": "tmp/vault_run",
+    "version": "0.1"
+  },
+  "summary": {
+    "bySeverity": {
+      "error": 6,
+      "info": 0,
+      "warn": 31
+    },
+    "total": 37
+  }
+}
