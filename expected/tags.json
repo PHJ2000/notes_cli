@@ -1,0 +1,69 @@
+{
+  "run": {
+    "command": "index",
+    "profile": "obsidian",
+    "root": "tmp/vault_run",
+    "version": "0.1"
+  },
+  "tags": [
+    {
+      "notes": [
+        "Inbox/Daily 2025-12-20.md"
+      ],
+      "tag": "daily"
+    },
+    {
+      "notes": [
+        "Concepts/Machine Learning.md",
+        "Notes/Frontmatter Multiline.md"
+      ],
+      "tag": "deep-learning"
+    },
+    {
+      "notes": [
+        "Inbox/Daily 2025-12-20.md"
+      ],
+      "tag": "journal"
+    },
+    {
+      "notes": [
+        "Concepts/Machine Learning.md",
+        "Guides/Project Alpha.md",
+        "Intro.md",
+        "Notes/CodeBlock.md",
+        "Notes/Frontmatter Multiline.md",
+        "Notes/Korean.md",
+        "Notes/NoFrontmatterNoNewline.md",
+        "Notes/Orphan.md",
+        "Notes/Refs.md",
+        "Tasks/Todo.md"
+      ],
+      "tag": "machine-learning"
+    },
+    {
+      "notes": [
+        "Guides/Project Alpha.md"
+      ],
+      "tag": "project"
+    },
+    {
+      "notes": [
+        "Tasks/Todo.md"
+      ],
+      "tag": "tasks"
+    },
+    {
+      "notes": [
+        "Concepts/Vector_DB.md",
+        "Inbox/Daily 2025-12-20.md"
+      ],
+      "tag": "vector-db"
+    },
+    {
+      "notes": [
+        "Notes/Korean.md"
+      ],
+      "tag": "머신러닝"
+    }
+  ]
+}

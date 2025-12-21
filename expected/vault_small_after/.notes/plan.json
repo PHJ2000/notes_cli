@@ -1,0 +1,652 @@
+{
+  "operations": [
+    {
+      "filePath": "Concepts/Machine Learning.md",
+      "opId": "063cc303617530f8dad7812d8efd9ef580eee931ae0ee3ae76843d75595186b7",
+      "patches": [
+        {
+          "replacement": "deep-learning",
+          "span": {
+            "end": 52,
+            "start": 39
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "0472ebbda5ee4139dc8a9284ccfcd9c003d049e7e493c1f8e667e649d09edde0"
+      },
+      "reason": {
+        "issueRef": "ee1251995c5f4801b7826aeb2f9dad049ddbead1c8a21ad6a99ac6190fca25a3",
+        "ruleId": "TAG-001"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Concepts/Machine Learning.md",
+      "opId": "7ec3dd2fafa8ee4dd9c1bb01f3516b73109a166df937193f7cecb656a30ccb3e",
+      "patches": [
+        {
+          "replacement": "machine-learning",
+          "span": {
+            "end": 37,
+            "start": 35
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "0472ebbda5ee4139dc8a9284ccfcd9c003d049e7e493c1f8e667e649d09edde0"
+      },
+      "reason": {
+        "issueRef": "6f5bac1516813da9c9510149543e8c4758a4252a210b25c2623bf47ee9d62702",
+        "ruleId": "TAG-020"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Concepts/Machine Learning.md",
+      "opId": "91d6fee8b02ef2325fe58fc62f7d86a7738dc9ca9b50dc746516e1340cde3242",
+      "patches": [
+        {
+          "replacement": "[[Concepts/Vector_DB|Vector]]",
+          "span": {
+            "end": 154,
+            "start": 121
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "0472ebbda5ee4139dc8a9284ccfcd9c003d049e7e493c1f8e667e649d09edde0"
+      },
+      "reason": {
+        "issueRef": "fb1b98845665acd9ca554669b164bf2f9fe594421680e451f676b58406130023",
+        "ruleId": "LNK-020"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Concepts/Vector_DB.md",
+      "opId": "fa84930b2ffb01c260e6778098d3925c8a8fb7fea3a562e0446b39887da83030",
+      "patches": [
+        {
+          "replacement": "vector-db",
+          "span": {
+            "end": 37,
+            "start": 28
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "34e8ab1aea95f82cd9f650d713cbda45a5527e87296551abf8c25c29c97079d4"
+      },
+      "reason": {
+        "issueRef": "c2480c78de3e6543697e97f67ddd1da3159bf75cf407c4f840fd0f35b15d79d7",
+        "ruleId": "TAG-001"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Guides/Project Alpha.md",
+      "opId": "499354996128cb223adf5959ac2a74dfb3a619a9b130b0dadbd2e0bb2c25cbca",
+      "patches": [
+        {
+          "replacement": "tags",
+          "span": {
+            "end": 28,
+            "start": 25
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "55e94abaeeff808caaf3edadc036e2e499bd2eefdc55b5ed92db82685f7c05fb"
+      },
+      "reason": {
+        "issueRef": "a1c2a10e7f8d94e68b314374a6c1165c9ce396117d278d3350fb9a0514cd8d28",
+        "ruleId": "FM-010"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Guides/Project Alpha.md",
+      "opId": "78a697c48c5f6e5b1cf986fb510e96d9c4079c7226c11341f1fdffbae4f577de",
+      "patches": [
+        {
+          "replacement": "machine-learning",
+          "span": {
+            "end": 42,
+            "start": 40
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "55e94abaeeff808caaf3edadc036e2e499bd2eefdc55b5ed92db82685f7c05fb"
+      },
+      "reason": {
+        "issueRef": "05f967d7f5472dc0490e30d72649933679f9674454e70eec8e59f326f2e6082e",
+        "ruleId": "TAG-020"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Guides/Project Alpha.md",
+      "opId": "cdd1efbe18d40194005eb660a5561c1798320e1f88ef6a316af3983d28450eac",
+      "patches": [
+        {
+          "replacement": "project",
+          "span": {
+            "end": 38,
+            "start": 31
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "55e94abaeeff808caaf3edadc036e2e499bd2eefdc55b5ed92db82685f7c05fb"
+      },
+      "reason": {
+        "issueRef": "848c74eee688dcf1296b3bbfc78df80c188776e32e62b6bb3f756fc61b6736fc",
+        "ruleId": "TAG-001"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Inbox/Daily 2025-12-20.md",
+      "opId": "af000ebef19ee76a26c13d9e61362d59021964a2f225494642d4dcab81228bff",
+      "patches": [
+        {
+          "replacement": ", vector-db",
+          "span": {
+            "end": 26,
+            "start": 26
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "57db0b0b888bd0bd8697debf3766c2e1c52a97dc2da73d11f03871cd221df476"
+      },
+      "reason": {
+        "issueRef": "199b52011c209da0cbb7e5698680dcf4341a8b63aca4a168ec43e0bf3d8d5d7c",
+        "ruleId": "TAG-010"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Inbox/Daily 2025-12-20.md",
+      "opId": "c909955fe48f30c1ca0b9780a5bf662de8442a9508c649b6c1245391d0000d6f",
+      "patches": [
+        {
+          "replacement": "#vector-db",
+          "span": {
+            "end": 87,
+            "start": 77
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "57db0b0b888bd0bd8697debf3766c2e1c52a97dc2da73d11f03871cd221df476"
+      },
+      "reason": {
+        "issueRef": "13a48383ab14941b612847622d65c6bb56d88c9cbc85fa637a056146d3431799",
+        "ruleId": "TAG-001"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Inbox/Daily 2025-12-20.md",
+      "opId": "f6de3eca03aaf27125252a69c793cfa9f3534955007bb019741828324f4ea113",
+      "patches": [
+        {
+          "replacement": "journal",
+          "span": {
+            "end": 26,
+            "start": 19
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "57db0b0b888bd0bd8697debf3766c2e1c52a97dc2da73d11f03871cd221df476"
+      },
+      "reason": {
+        "issueRef": "fed97197ada0b870474c858a239d3f739c0060737b8a425621685c8e35cd8789",
+        "ruleId": "TAG-001"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Intro.md",
+      "opId": "2081567e154bf45a579c6d830fcaa132aae5a46e2b323d0f75c871fe47a2b2c5",
+      "patches": [
+        {
+          "replacement": "[[Guides/Project Alpha#Overview|Alpha Overview]]",
+          "span": {
+            "end": 265,
+            "start": 214
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "e7175e440688d4ea690293a5283a0501ffc74676b765b831268ff190f3d0b5e0"
+      },
+      "reason": {
+        "issueRef": "e6f84289e8019a175ee5cdbc19e9e67ddc641ece78f6237a95b87d2ef270258e",
+        "ruleId": "LNK-020"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Intro.md",
+      "opId": "2d7beae6964b1e1310936cbd1e1f9ce6866f1ca2d77d27f5b17b2cea2789035c",
+      "patches": [
+        {
+          "replacement": "#machine-learning",
+          "span": {
+            "end": 71,
+            "start": 54
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "e7175e440688d4ea690293a5283a0501ffc74676b765b831268ff190f3d0b5e0"
+      },
+      "reason": {
+        "issueRef": "979685850889e80385df176d8287fb70aac1ce9a0b6007423babcb57333bb8a3",
+        "ruleId": "TAG-020"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Intro.md",
+      "opId": "2f6ca6593e8de8aee1fa732cba03dcc150103232dca2c4a09a08dc06c1ee04e2",
+      "patches": [
+        {
+          "replacement": "#machine-learning",
+          "span": {
+            "end": 53,
+            "start": 50
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "e7175e440688d4ea690293a5283a0501ffc74676b765b831268ff190f3d0b5e0"
+      },
+      "reason": {
+        "issueRef": "0047230c9afd92476b578e1ad7adf7eaf5ff86b0327ccdd2b56cebd3a160901e",
+        "ruleId": "TAG-020"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Intro.md",
+      "opId": "b091417badc2c732a790ea56538fb607ffa57dcbd8753aac7647a0d8477adb24",
+      "patches": [
+        {
+          "replacement": "---\ntags:\n  - machine-learning\n---\n\n",
+          "span": {
+            "end": 0,
+            "start": 0
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "e7175e440688d4ea690293a5283a0501ffc74676b765b831268ff190f3d0b5e0"
+      },
+      "reason": {
+        "issueRef": "15a5639b755cb84ca955a42e02eba0e1f62e3bcc9319d7e69bb455bd0f9f26a0",
+        "ruleId": "TAG-010"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Notes/CodeBlock.md",
+      "opId": "ba132d1d0818540f349ff68027246518783d49cb6288ac58fff0cfbf4378a6d3",
+      "patches": [
+        {
+          "replacement": "---\ntags:\n  - machine-learning\n---\n\n",
+          "span": {
+            "end": 0,
+            "start": 0
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "3ec459704145fb2b25b59c870abcb58589fe91e933e40c15c38f6d802376a48f"
+      },
+      "reason": {
+        "issueRef": "9f499e726d740c8ccee3353715feb1003fdd7980bad0f5ea3aa645f831967c55",
+        "ruleId": "TAG-010"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Notes/CodeBlock.md",
+      "opId": "d60468ac93d5faf7e81d143116ddfb80641684fb01bd537cc96af352e003eee5",
+      "patches": [
+        {
+          "replacement": "#machine-learning",
+          "span": {
+            "end": 91,
+            "start": 88
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "3ec459704145fb2b25b59c870abcb58589fe91e933e40c15c38f6d802376a48f"
+      },
+      "reason": {
+        "issueRef": "c1f69c69f6f45cb53a1d309953662a03c78884e933ffa2cc1973749553fcc7bc",
+        "ruleId": "TAG-020"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Notes/Frontmatter Multiline.md",
+      "opId": "0f01dee8c51ac7ef2d1514cd9f90ca47212da5d6f995bce00e82c23ee0500ba8",
+      "patches": [
+        {
+          "replacement": "deep-learning",
+          "span": {
+            "end": 52,
+            "start": 39
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "e672d73f778dd946be635907f462192f9460a67724300eaecf3cff307a678d9d"
+      },
+      "reason": {
+        "issueRef": "be90b3cb6fbddfb65747fb45d4c4a8ab0fe0b7c765cf66041a703c7cb40ef6bd",
+        "ruleId": "TAG-001"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Notes/Frontmatter Multiline.md",
+      "opId": "ab81ce085531978fcfa921315c6d9e89799849c409f8230b97ac528c0a20da91",
+      "patches": [
+        {
+          "replacement": "machine-learning",
+          "span": {
+            "end": 34,
+            "start": 32
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "e672d73f778dd946be635907f462192f9460a67724300eaecf3cff307a678d9d"
+      },
+      "reason": {
+        "issueRef": "6e39023e9952240edb5c45bf1b758dbe2e33b236f4bc04c28e4bbc509b28e053",
+        "ruleId": "TAG-020"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Notes/Frontmatter Multiline.md",
+      "opId": "b5f8c946f92cc91fe3d480560df4b4675d456e07e063db364caaaf3fa488e75b",
+      "patches": [
+        {
+          "replacement": "#machine-learning",
+          "span": {
+            "end": 113,
+            "start": 96
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "e672d73f778dd946be635907f462192f9460a67724300eaecf3cff307a678d9d"
+      },
+      "reason": {
+        "issueRef": "a5e1285c5c07e978a79c1128fb1444c9d49c5a6068b6ac9231dd5e4b5a633c88",
+        "ruleId": "TAG-020"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Notes/Korean.md",
+      "opId": "b1ee0b31be85e67d952b51c985815870b69630cfca3b789be515347f7a318475",
+      "patches": [
+        {
+          "replacement": "#machine-learning",
+          "span": {
+            "end": 59,
+            "start": 56
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "a8e7f5d91de1339aaed61b93ff9e88d502f982d9c458b7189b288aea7b4d44ed"
+      },
+      "reason": {
+        "issueRef": "1010082791fb81b9ae5bbd03cc2d4bb915692eac792b372d2d22f6bd5e847c6d",
+        "ruleId": "TAG-020"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Notes/Korean.md",
+      "opId": "fc330dcbfff5c94b4969a46aa6c84f6f9e9e5c06ade58f3cdd54ac57c431d8f0",
+      "patches": [
+        {
+          "replacement": "---\ntags:\n  - machine-learning\n  - 머신러닝\n---\n\n",
+          "span": {
+            "end": 0,
+            "start": 0
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "a8e7f5d91de1339aaed61b93ff9e88d502f982d9c458b7189b288aea7b4d44ed"
+      },
+      "reason": {
+        "issueRef": "e3513b141aefa73c744cb3b71ec45a1b8cbffd50bc631811ed97e0236b56c05c",
+        "ruleId": "TAG-010"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Notes/NoFrontmatterNoNewline.md",
+      "opId": "39f9331fdfa95fb0a3e6ece3789a2685ce8795f03e98247a7d4f77f46b0a53d8",
+      "patches": [
+        {
+          "replacement": "---\ntags:\n  - machine-learning\n---\n\n",
+          "span": {
+            "end": 0,
+            "start": 0
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "72f3419e29b20dbc316b9cec238ad5c0bffb5fb5720f2d7c12ad93fdfd43594e"
+      },
+      "reason": {
+        "issueRef": "53251355593c6b4682fef172e5201dba026f318d49d8e1ae5d81575dfcf4048c",
+        "ruleId": "TAG-010"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Notes/NoFrontmatterNoNewline.md",
+      "opId": "7c226e7b7e765a105eb4b19c7099470c5a37ae9e79f3b9f8737b1f5fbb5531be",
+      "patches": [
+        {
+          "replacement": "#machine-learning",
+          "span": {
+            "end": 28,
+            "start": 25
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "72f3419e29b20dbc316b9cec238ad5c0bffb5fb5720f2d7c12ad93fdfd43594e"
+      },
+      "reason": {
+        "issueRef": "682c8d8dc065f098e52d6cee15ab13a6bc2e607901ea691760f51f192101dfe8",
+        "ruleId": "TAG-020"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Notes/Orphan.md",
+      "opId": "61a17c7c37c2224ee98cd5f30d45a301a30771557c88ee0c3ad670706b693a4f",
+      "patches": [
+        {
+          "replacement": "---\ntags:\n  - machine-learning\n---\n\n",
+          "span": {
+            "end": 0,
+            "start": 0
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "2336187b94a4917773f7ccdb13b160555640a00254d6f01032a73697f06950d9"
+      },
+      "reason": {
+        "issueRef": "0471b06a81e883cc2931cb017cfa7ec3fe9471fb7a7293f97c9a7c3f9b36061f",
+        "ruleId": "TAG-010"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Notes/Orphan.md",
+      "opId": "66d4331dc313aca260532fda2af3374eaca6064f05cfa0463405a2d79c4a3963",
+      "patches": [
+        {
+          "replacement": "#machine-learning",
+          "span": {
+            "end": 52,
+            "start": 35
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "2336187b94a4917773f7ccdb13b160555640a00254d6f01032a73697f06950d9"
+      },
+      "reason": {
+        "issueRef": "5e35f1f4525a9ded813ce74531f75681a935f9b994c068cc0c16cb316eaad021",
+        "ruleId": "TAG-020"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Notes/Refs.md",
+      "opId": "171d2d38c02d2472b83f290141c0e48a201e05c8e0b6eb78c3380315d1708aa5",
+      "patches": [
+        {
+          "replacement": "#machine-learning",
+          "span": {
+            "end": 165,
+            "start": 162
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "2d824c3f7df1f2954baa85db381585597ff44ef6236676f1e794f5bffd3561c6"
+      },
+      "reason": {
+        "issueRef": "e6e060701b54346f41fa492a485b9569d7cf05fcdef362388d9e21a752cc7d45",
+        "ruleId": "TAG-020"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Notes/Refs.md",
+      "opId": "c8a6bafcdec120ed14bcb25a14b4a5f547cee4d8a4221e5b476c994a99e2224c",
+      "patches": [
+        {
+          "replacement": "---\ntags:\n  - machine-learning\n---\n\n",
+          "span": {
+            "end": 0,
+            "start": 0
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "2d824c3f7df1f2954baa85db381585597ff44ef6236676f1e794f5bffd3561c6"
+      },
+      "reason": {
+        "issueRef": "736e076e7be42621c45e3d5330ea6ce0d685db4d597c8572123d396256a7a8ca",
+        "ruleId": "TAG-010"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Tasks/Todo.md",
+      "opId": "180f5496b8b7055e0a2b658988469fc830adc83e1f8b382b51dc40ac1ffdf08f",
+      "patches": [
+        {
+          "replacement": "#machine-learning",
+          "span": {
+            "end": 117,
+            "start": 100
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "e32fd21f339e1e6374da97a90c31ff827eab6e7e0aa77fb601f871e48a298170"
+      },
+      "reason": {
+        "issueRef": "78adc5491b3127fd1a1dd5850608ddb3fd2d2aec670d446c3933d9a180fd731c",
+        "ruleId": "TAG-020"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    },
+    {
+      "filePath": "Tasks/Todo.md",
+      "opId": "5f77535d4b337e4e5423ef8c5d6931276f21b3587c260ee1bfc4a2f5dc77813a",
+      "patches": [
+        {
+          "replacement": ", machine-learning",
+          "span": {
+            "end": 16,
+            "start": 16
+          }
+        }
+      ],
+      "precondition": {
+        "contentHash": "e32fd21f339e1e6374da97a90c31ff827eab6e7e0aa77fb601f871e48a298170"
+      },
+      "reason": {
+        "issueRef": "bee4172a19149178c06c7d7a78d991a2576723539e24759107bb87de5803dd78",
+        "ruleId": "TAG-010"
+      },
+      "risk": "low",
+      "type": "edit_text"
+    }
+  ],
+  "planId": "418bfb1cabec45332a6689e0ba076653be409ff53b4fa7cf4c23a78be6a141ea",
+  "profile": "obsidian",
+  "root": "tmp/vault_run",
+  "summary": {
+    "filesToEdit": 12,
+    "riskCounts": {
+      "low": 29
+    },
+    "totalPatches": 29
+  }
+}

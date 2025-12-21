@@ -1,0 +1,187 @@
+{
+  "ambiguous": [
+    {
+      "candidates": [
+        {
+          "noteId": "Guides/Intro.md",
+          "path": "Guides/Intro.md",
+          "score": 110,
+          "title": "Intro"
+        },
+        {
+          "noteId": "Intro.md",
+          "path": "Intro.md",
+          "score": 110,
+          "title": "Intro"
+        }
+      ],
+      "from": "Intro.md",
+      "raw": "[[Intro]]",
+      "targetRaw": "Intro"
+    },
+    {
+      "candidates": [
+        {
+          "noteId": "Guides/Intro.md",
+          "path": "Guides/Intro.md",
+          "score": 110,
+          "title": "Intro"
+        },
+        {
+          "noteId": "Intro.md",
+          "path": "Intro.md",
+          "score": 110,
+          "title": "Intro"
+        }
+      ],
+      "from": "Notes/Embeds.md",
+      "raw": "![[Intro]]",
+      "targetRaw": "Intro"
+    }
+  ],
+  "broken": [
+    {
+      "from": "Intro.md",
+      "raw": "[[Guides/Project Alpha#Nonexistent Section]]",
+      "reason": "missing_anchor",
+      "targetRaw": "Guides/Project Alpha"
+    },
+    {
+      "from": "Intro.md",
+      "raw": "[[Missing Note]]",
+      "reason": "missing_note",
+      "targetRaw": "Missing Note"
+    },
+    {
+      "from": "Notes/Embeds.md",
+      "raw": "![[Assets/diagram.png]]",
+      "reason": "missing_note",
+      "targetRaw": "Assets/diagram.png"
+    }
+  ],
+  "edges": [
+    {
+      "from": "Concepts/Machine Learning.md",
+      "to": "Concepts/Vector_DB.md",
+      "type": "wiki"
+    },
+    {
+      "from": "Guides/Intro.md",
+      "to": "Guides/Project Alpha.md",
+      "type": "wiki"
+    },
+    {
+      "from": "Guides/Project Alpha.md",
+      "to": "Concepts/Machine Learning.md",
+      "type": "wiki"
+    },
+    {
+      "from": "Inbox/Daily 2025-12-20.md",
+      "to": "Concepts/Vector_DB.md",
+      "type": "wiki"
+    },
+    {
+      "from": "Intro.md",
+      "to": "Guides/Project Alpha.md",
+      "type": "wiki"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "Concepts/Machine Learning.md",
+      "path": "Concepts/Machine Learning.md",
+      "title": "Machine Learning"
+    },
+    {
+      "id": "Concepts/Vector_DB.md",
+      "path": "Concepts/Vector_DB.md",
+      "title": "Vector DB"
+    },
+    {
+      "id": "Guides/Intro.md",
+      "path": "Guides/Intro.md",
+      "title": "Intro"
+    },
+    {
+      "id": "Guides/Project Alpha.md",
+      "path": "Guides/Project Alpha.md",
+      "title": "Project Alpha"
+    },
+    {
+      "id": "Inbox/Bad Name.md",
+      "path": "Inbox/Bad Name.md",
+      "title": "Bad Name"
+    },
+    {
+      "id": "Inbox/Daily 2025-12-20.md",
+      "path": "Inbox/Daily 2025-12-20.md",
+      "title": "Daily 2025-12-20"
+    },
+    {
+      "id": "Intro.md",
+      "path": "Intro.md",
+      "title": "Intro"
+    },
+    {
+      "id": "Notes/Alias Collision.md",
+      "path": "Notes/Alias Collision.md",
+      "title": "Start Here"
+    },
+    {
+      "id": "Notes/Broken Asset Ref.md",
+      "path": "Notes/Broken Asset Ref.md",
+      "title": "Broken Asset Ref"
+    },
+    {
+      "id": "Notes/CodeBlock.md",
+      "path": "Notes/CodeBlock.md",
+      "title": "CodeBlock"
+    },
+    {
+      "id": "Notes/Embeds.md",
+      "path": "Notes/Embeds.md",
+      "title": "Embeds"
+    },
+    {
+      "id": "Notes/Frontmatter Multiline.md",
+      "path": "Notes/Frontmatter Multiline.md",
+      "title": "Multi Tags"
+    },
+    {
+      "id": "Notes/Korean.md",
+      "path": "Notes/Korean.md",
+      "title": "한글 태그"
+    },
+    {
+      "id": "Notes/Markdown Links.md",
+      "path": "Notes/Markdown Links.md",
+      "title": "Markdown Links"
+    },
+    {
+      "id": "Notes/NoFrontmatterNoNewline.md",
+      "path": "Notes/NoFrontmatterNoNewline.md",
+      "title": "NoNewline"
+    },
+    {
+      "id": "Notes/Orphan.md",
+      "path": "Notes/Orphan.md",
+      "title": "Orphan"
+    },
+    {
+      "id": "Notes/Refs.md",
+      "path": "Notes/Refs.md",
+      "title": "Refs"
+    },
+    {
+      "id": "Tasks/Todo.md",
+      "path": "Tasks/Todo.md",
+      "title": "Todo"
+    }
+  ],
+  "run": {
+    "command": "index",
+    "profile": "obsidian",
+    "root": "tmp/vault_run",
+    "version": "0.1"
+  }
+}
