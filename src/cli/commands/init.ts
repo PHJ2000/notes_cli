@@ -1,3 +1,4 @@
+import { output } from "../output.js";
 import type { Command } from "commander";
 import path from "node:path";
 
@@ -13,14 +14,11 @@ export async function runInit(vaultAbsPath: string): Promise<InitResult> {
 export function registerInitCommand(program: Command): void {
   program
     .command("init")
-    .description("Ensure <vault>/.notes exists")
+    .description("기존 보관함에 .notes 폴더를 만듭니다.")
     .action(async () => {
       const opts = program.opts<{ vault: string; format: string }>();
       const vaultAbsPath = path.resolve(opts.vault);
       const result = await runInit(vaultAbsPath);
-      if (opts.format === "json") {
-        // eslint-disable-next-line no-console
-        console.log(JSON.stringify({ command: "init", ...result }, null, 2));
-      }
+      output(program, "init", result, `보관함  ${result.notesDir}`);
     });
 }

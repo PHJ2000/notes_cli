@@ -81,8 +81,16 @@ export function parseNote(input: ParseInput): ParsedNote {
   protectedSpans.push(...fences);
 
   const refDefLines = findReferenceDefinitionLines(text, bodyStartIndex, fences);
+  // Exclude indented code and raw blocks commonly pasted into Markdown.
+  for (const m of text.matchAll(
+    /^(?: {4}|\t)[^\r\n]+|<(pre|code|script|style|textarea)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gim,
+  )) {
+    if (m.index >= bodyStartIndex && !isInsideMergedSpans(fences, m.index))
+      refDefLines.push({ start: m.index, end: m.index + m[0].length });
+  }
   for (const match of text.matchAll(/<!--[\s\S]*?(?:-->|$)|%%[\s\S]*?(?:%%|$)|https?:\/\/[^\s<>]+/gi)) {
     if (
+      match.index >= bodyStartIndex &&
       !isInsideMergedSpans(fences, match.index) &&
       text[match.index - 1] !== "<" &&
       text[match.index - 1] !== "("
@@ -200,7 +208,7 @@ function findFencedCodeBlocks(text: string, bodyStartIndex: number): StringSpan[
   while (lineStart < text.length) {
     const lineEnd = findLineEnd(text, lineStart);
     const line = text.slice(lineStart, lineEnd).replace(/\r?\n$/, "");
-    const trimmed = line.trimStart();
+    const trimmed = line.trimStart().replace(/^(?:>\s*)+/, "");
     const markerMatch = /^(`{3,}|~{3,})(.*)$/.exec(trimmed);
     if (markerMatch) {
       const marker = markerMatch[1]!;
@@ -517,7 +525,7 @@ function extractInlineTags(
   config: NotesConfig,
 ): TagOccur[] {
   const out: TagOccur[] = [];
-  const re = /#([\p{L}\p{N}_/-]|[가-힣])+/gu;
+  const re = /#[\p{L}\p{N}_/-]+/gu;
   for (const m of text.slice(bodyStartIndex).matchAll(re)) {
     const start = bodyStartIndex + (m.index ?? 0);
     const end = start + m[0]!.length;

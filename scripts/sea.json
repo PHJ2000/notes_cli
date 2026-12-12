@@ -1,0 +1,9 @@
+{
+  "main": "release/notes.mjs",
+  "mainFormat": "module",
+  "output": "release/notes",
+  "disableExperimentalSEAWarning": true,
+  "useCodeCache": false,
+  "useSnapshot": false,
+  "execArgvExtension": "none"
+}

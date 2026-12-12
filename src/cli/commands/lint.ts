@@ -1,3 +1,4 @@
+import { output } from "../output.js";
 import path from "node:path";
 
 import type { Command } from "commander";
@@ -22,14 +23,11 @@ export async function runLint(vaultAbsPath: string, rootForOutput: string): Prom
 export function registerLintCommand(program: Command): void {
   program
     .command("lint")
-    .description("Run linter and write .notes/issues.json")
+    .description("문제 목록을 .notes/issues.json에 기록합니다.")
     .action(async () => {
       const opts = program.opts<{ vault: string; format: string }>();
       const vaultAbsPath = path.resolve(opts.vault);
       const result = await runLint(vaultAbsPath, toPosixPath(opts.vault));
-      if (opts.format === "json") {
-        // eslint-disable-next-line no-console
-        console.log(JSON.stringify({ command: "lint", ...result }, null, 2));
-      }
+      output(program, "lint", result, `점검 항목 ${result.issuesCount}개\n${result.issuesPath}`);
     });
 }

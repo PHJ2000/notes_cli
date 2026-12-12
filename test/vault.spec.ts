@@ -120,3 +120,13 @@ it.skipIf(process.platform === "win32")("does not follow symlinks in source or g
   await expect(ensureNotesDir(root)).rejects.toThrow();
   expect(await fs.readdir(other)).toEqual(["A.md"]);
 });
+it("skips quoted and indented code, style blocks and raw pre elements", async () => {
+  const root = await make({
+    "A.md":
+      "    #Indent\n> `" +
+      "``js\n> [[X]] #Code\n> ```\n<style>#Blue{color:#FFFFFF}</style>\n<pre>[[Page]] #Literal</pre>\n#Yes\n",
+  });
+  const { notes } = await inspect(root);
+  expect(notes[0].links).toEqual([]);
+  expect(notes[0].inlineTags.map((t) => t.raw)).toEqual(["Yes"]);
+});

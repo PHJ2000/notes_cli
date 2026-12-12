@@ -1,0 +1,13 @@
+[project]
+include_globs = ["**/*.md"]
+exclude_globs = [".git/**", ".notes/**"]
+
+[tags]
+aliases = { SeaWalk = "해안-산책" }
+
+[links]
+validate_anchors = true
+autofix_broken = false
+
+[assets]
+assets_dir = "사진"

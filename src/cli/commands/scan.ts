@@ -1,3 +1,4 @@
+import { output } from "../output.js";
 import path from "node:path";
 
 import type { Command } from "commander";
@@ -20,14 +21,11 @@ export async function runScan(vaultAbsPath: string, rootForOutput: string): Prom
 export function registerScanCommand(program: Command): void {
   program
     .command("scan")
-    .description("Scan vault and write .notes/index.json")
+    .description("Markdown 노트와 메타데이터를 검사합니다.")
     .action(async () => {
       const opts = program.opts<{ vault: string; format: string }>();
       const vaultAbsPath = path.resolve(opts.vault);
       const result = await runScan(vaultAbsPath, toPosixPath(opts.vault));
-      if (opts.format === "json") {
-        // eslint-disable-next-line no-console
-        console.log(JSON.stringify({ command: "scan", ...result }, null, 2));
-      }
+      output(program, "scan", result, `노트 ${result.notesCount}개\n${result.indexPath}`);
     });
 }

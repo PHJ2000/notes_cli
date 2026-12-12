@@ -1,0 +1,139 @@
+import { strict as assert } from "node:assert";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { mkdtemp, readFile, writeFile, cp, readdir, rm } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { chromium, firefox, webkit } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
+
+const engine = process.env.ENGINE ?? "chromium";
+const browser = await { chromium, firefox, webkit }[engine].launch({
+  channel: engine === "chromium" ? process.env.PLAYWRIGHT_CHANNEL : undefined,
+});
+const work = await mkdtemp(join(tmpdir(), "maedeup-web-"));
+const bin = join(work, "notes.mjs");
+const vault = join(work, "기록과 연결");
+const html = join(work, "review.html");
+function run(...cmd) {
+  return JSON.parse(
+    execFileSync(process.execPath, [bin, ...cmd, "--vault", vault, "--format", "json"], {
+      encoding: "utf8",
+      cwd: work,
+    }),
+  );
+}
+const errors = [];
+async function download(p, id) {
+  const [dl] = await Promise.all([p.waitForEvent("download"), p.locator("#" + id).click()]);
+  return readFile(await dl.path(), "utf8");
+}
+async function shots(width) {
+  const context = await browser.newContext({ viewport: { width, height: 837 }, locale: "ko-KR" });
+  const p = await context.newPage();
+  p.setDefaultTimeout(5000);
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("request", (r) => {
+    if (/^https?:/.test(r.url())) errors.push("request " + r.url());
+  });
+  const check = async () => {
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.equal(await p.locator("img").count(), 0);
+    if (engine === "chromium" && process.env.AXE === "yes" && [390, 1376].includes(width)) {
+      const report = await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+      assert.deepEqual(
+        report.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+        [],
+      );
+    }
+  };
+  try {
+    await p.goto(pathToFileURL(html).href);
+    await p.locator(".row").first().waitFor();
+    await check();
+    await p.locator("#next").click();
+    await p.locator("#prev").click();
+    await p.locator("[data-goto=error]").click();
+    assert.equal(await p.locator(".row").count(), 5);
+    await p.locator("[data-goto=repair]").click();
+    assert.match(await p.locator(".delta pre.new").first().textContent(), /\[\[Concepts\/Vector_DB/);
+    await p.locator("[data-choose]").first().click();
+    await check();
+    await p.locator("#basket").click();
+    await check();
+    const raw = await download(p, "save");
+    const choice = JSON.parse(raw);
+    assert.equal(choice.format, "maedeup/1");
+    assert.deepEqual(choice.files, ["Concepts/Machine Learning.md"]);
+    await p.locator("#close").click();
+    await p.locator("#bulk").click();
+    assert.equal(await p.locator(".quantity").textContent(), "12");
+    await p.locator("#basket").click();
+    await p.locator("#clear").click();
+    assert(await p.locator("#save").isDisabled());
+    await p.locator("#close").click();
+    await p.locator("[data-view=notes]").click();
+    await p.locator("#inspector figure").waitFor();
+    await check();
+    await p.locator("#query").fill("안전한 시험");
+    assert.equal(await p.locator(".row").count(), 1);
+    assert.match(await p.locator(".row").innerText(), /<img/);
+    const csv = await download(p, "csv");
+    assert.match(csv, /"'=sample\.md"/);
+    await p.locator("[data-view=tags]").click();
+    await check();
+    await p.locator("#query").fill("machine-learning");
+    await p.locator(".row").first().click();
+    await p.locator("[data-jump]").first().click();
+    assert.equal(await p.locator("[data-view=notes]").getAttribute("aria-pressed"), "true");
+    await p.locator("[data-goto=solo]").click();
+    await p.locator("#query").fill("no-match-123");
+    assert.equal(await p.locator(".row").count(), 0);
+    assert(await p.locator("#csv").isDisabled());
+    console.log(engine, width, "ok");
+    return raw;
+  } finally {
+    await context.close();
+  }
+}
+try {
+  await cp(resolve("release/notes.mjs"), bin);
+  await cp("fixtures/vault_small", vault, { recursive: true });
+  await writeFile(
+    join(vault, "=sample.md"),
+    '# 안전한 시험 </script><img alt="글자">\n\n기록 내용은 복제하지 않기\n',
+  );
+  const initial = await readdir(vault);
+  const report = run("review", "--out", html);
+  assert.deepEqual(await readdir(vault), initial);
+  const text = await readFile(html, "utf8");
+  assert(!text.includes(work) && !text.includes("기록 내용은 복제하지 않기"));
+  let value;
+  for (const width of [320, 360, 390, 660, 760, 860, 1024, 1376, 1920]) {
+    const choice = await shots(width);
+    if (value) assert.equal(value, choice);
+    value = choice;
+  }
+  const selection = join(work, "maedeup.json");
+  await writeFile(selection, value);
+  assert.equal(report.planId, run("plan").planId);
+  const path = join(vault, "Concepts", "Machine Learning.md");
+  const before = await readFile(path);
+  const second = join(vault, "Guides", "Project Alpha.md");
+  const untouched = await readFile(second);
+  const preview = run("apply", "--selection", selection, "--dry-run");
+  assert.deepEqual(await readFile(path), before);
+  const apply = run("apply", "--selection", selection);
+  assert.deepEqual(apply.files, preview.files);
+  assert.deepEqual(apply.files, ["Concepts/Machine Learning.md"]);
+  assert.notDeepEqual(await readFile(path), before);
+  assert.deepEqual(await readFile(second), untouched);
+  const restore = run("restore", apply.planId, "--write");
+  assert.equal(restore.count, 1);
+  assert.deepEqual(await readFile(path), before);
+  assert.deepEqual(errors, []);
+  console.log(engine, "report → selection → dry-run → apply → restore verified");
+} finally {
+  await browser.close();
+  await rm(work, { recursive: true });
+}

@@ -1,3 +1,4 @@
+import { output } from "../output.js";
 import path from "node:path";
 
 import type { Command } from "commander";
@@ -25,14 +26,11 @@ export async function runIndex(vaultAbsPath: string, rootForOutput: string): Pro
 export function registerIndexCommand(program: Command): void {
   program
     .command("index")
-    .description("Build graph/tags indexes and write to .notes/")
+    .description("연결과 태그 인덱스를 갱신합니다.")
     .action(async () => {
       const opts = program.opts<{ vault: string; format: string }>();
       const vaultAbsPath = path.resolve(opts.vault);
       const result = await runIndex(vaultAbsPath, toPosixPath(opts.vault));
-      if (opts.format === "json") {
-        // eslint-disable-next-line no-console
-        console.log(JSON.stringify({ command: "index", ...result }, null, 2));
-      }
+      output(program, "index", result, `연결  ${result.graphPath}\n태그  ${result.tagsPath}`);
     });
 }
