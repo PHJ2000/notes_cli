@@ -34,9 +34,11 @@ export function findFrontmatterBounds(contentBytes: Buffer, eol: Eol): Frontmatt
 }
 
 export function validateSpan(span: Span, contentLength: number): void {
-  if (span.start < 0 || span.end < 0) throw new Error(`Invalid span: negative offset (${span.start}, ${span.end})`);
+  if (span.start < 0 || span.end < 0)
+    throw new Error(`Invalid span: negative offset (${span.start}, ${span.end})`);
   if (span.start > span.end) throw new Error(`Invalid span: start > end (${span.start}, ${span.end})`);
-  if (span.end > contentLength) throw new Error(`Invalid span: end out of range (${span.end} > ${contentLength})`);
+  if (span.end > contentLength)
+    throw new Error(`Invalid span: end out of range (${span.end} > ${contentLength})`);
 }
 
 export function validatePatches(patches: Patch[], contentLength: number): void {
@@ -62,4 +64,3 @@ export function applyPatchesToBytes(contentBytes: Buffer, patches: Patch[]): Buf
   }
   return out;
 }
-

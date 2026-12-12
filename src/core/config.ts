@@ -1,4 +1,4 @@
-import fs from "node:fs/promises";
+import { readBytes, safeRelative, directory } from "./vault.js";
 import path from "node:path";
 
 import toml from "toml";
@@ -43,7 +43,7 @@ function readString(value: unknown, fallback: string): string {
 
 function readStringRecord(value: unknown, fallback: Record<string, string>): Record<string, string> {
   if (!isRecord(value)) return fallback;
-  const out: Record<string, string> = {};
+  const out: Record<string, string> = Object.create(null);
   for (const [k, v] of Object.entries(value)) {
     if (typeof v === "string") out[k] = v;
   }
@@ -51,17 +51,17 @@ function readStringRecord(value: unknown, fallback: Record<string, string>): Rec
 }
 
 export async function loadConfig(vaultAbsPath: string): Promise<NotesConfig> {
+  await directory(vaultAbsPath);
   const configPath = path.join(vaultAbsPath, "notes.toml");
   let raw: string;
   try {
-    raw = await fs.readFile(configPath, "utf8");
+    raw = (await readBytes(configPath, 256 * 1024)).bytes.toString("utf8");
   } catch (err: unknown) {
     if (isRecord(err) && (err as { code?: unknown }).code === "ENOENT") return DEFAULT_CONFIG;
     throw err;
   }
 
-  const normalized = raw.replace(/"([A-Za-z0-9_-]+)"\s*=/g, "$1 =");
-  const parsed = toml.parse(normalized) as unknown;
+  const parsed = toml.parse(raw) as unknown;
   if (!isRecord(parsed)) return DEFAULT_CONFIG;
 
   const project = isRecord(parsed.project) ? parsed.project : {};
@@ -70,6 +70,24 @@ export async function loadConfig(vaultAbsPath: string): Promise<NotesConfig> {
   const links = isRecord(parsed.links) ? parsed.links : {};
   const assets = isRecord(parsed.assets) ? parsed.assets : {};
 
+  const patterns = [
+    ...readStringArray(project.include_globs, DEFAULT_CONFIG.project.include_globs),
+    ...readStringArray(project.exclude_globs, DEFAULT_CONFIG.project.exclude_globs),
+  ];
+  if (
+    patterns.length > 128 ||
+    patterns.some(
+      (p) =>
+        !p ||
+        p.length > 500 ||
+        p.startsWith("/") ||
+        p.split("/").includes("..") ||
+        p.includes("\\") ||
+        p.includes(":"),
+    )
+  )
+    throw Error("보관함 하위의 상대 글로브만 지정해 주세요.");
+  if (profile.name && profile.name !== "obsidian") throw Error("지원하는 프로필은 obsidian입니다.");
   return {
     project: {
       include_globs: readStringArray(project.include_globs, DEFAULT_CONFIG.project.include_globs),
@@ -91,12 +109,12 @@ export async function loadConfig(vaultAbsPath: string): Promise<NotesConfig> {
           ? links.validate_anchors
           : DEFAULT_CONFIG.links.validate_anchors,
       autofix_broken:
-        typeof links.autofix_broken === "boolean"
-          ? links.autofix_broken
-          : DEFAULT_CONFIG.links.autofix_broken,
+        typeof links.autofix_broken === "boolean" ? links.autofix_broken : DEFAULT_CONFIG.links.autofix_broken,
     },
     assets: {
-      assets_dir: readString(assets.assets_dir, DEFAULT_CONFIG.assets.assets_dir),
+      assets_dir: safeRelative(
+        readString(assets.assets_dir, DEFAULT_CONFIG.assets.assets_dir).replace(/\/+$/, ""),
+      ),
     },
   };
 }

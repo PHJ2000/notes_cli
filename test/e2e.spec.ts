@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { tmpdir } from "node:os";
 import { inspect } from "node:util";
 
 import { describe, it } from "vitest";
@@ -8,7 +9,6 @@ import { describe, it } from "vitest";
 import { stableJsonStringify } from "../src/shared/stable.js";
 
 async function copyDir(src: string, dest: string): Promise<void> {
-  await fs.rm(dest, { recursive: true, force: true });
   await fs.mkdir(dest, { recursive: true });
   await fs.cp(src, dest, { recursive: true, preserveTimestamps: true });
 }
@@ -137,7 +137,11 @@ async function expectDirsEqual(actualDir: string, expectedDir: string): Promise<
 
 type RunResult = { code: number; stdout: string; stderr: string };
 
-async function runProcess(command: string, args: string[], options: { cwd: string; env?: NodeJS.ProcessEnv }): Promise<RunResult> {
+async function runProcess(
+  command: string,
+  args: string[],
+  options: { cwd: string; env?: NodeJS.ProcessEnv },
+): Promise<RunResult> {
   return await new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       cwd: options.cwd,
@@ -183,20 +187,31 @@ describe("e2e", () => {
     await ensureBuilt(cwd);
 
     const vaultArg = "tmp/vault_run";
-    const vaultAbsPath = path.resolve(vaultArg);
-    await copyDir(path.resolve("fixtures/vault_small"), vaultAbsPath);
+    const work = await fs.mkdtemp(path.join(tmpdir(), "maedeup-e2e-"));
+    try {
+      const vaultAbsPath = path.join(work, vaultArg);
+      await copyDir(path.resolve("fixtures/vault_small"), vaultAbsPath);
 
-    const distCliAbsPath = path.join(cwd, "dist", "cli", "main.js");
+      const distCliAbsPath = path.join(cwd, "dist", "cli", "main.js");
 
-    await runNotes(distCliAbsPath, cwd, ["scan", "--vault", vaultArg]);
-    await runNotes(distCliAbsPath, cwd, ["lint", "--vault", vaultArg]);
-    await runNotes(distCliAbsPath, cwd, ["plan", "--vault", vaultArg]);
-    await runNotes(distCliAbsPath, cwd, ["apply", "--vault", vaultArg]);
-    await runNotes(distCliAbsPath, cwd, ["index", "--vault", vaultArg]);
+      await runNotes(distCliAbsPath, work, ["scan", "--vault", vaultArg]);
+      await runNotes(distCliAbsPath, work, ["lint", "--vault", vaultArg]);
+      await runNotes(distCliAbsPath, work, ["plan", "--vault", vaultArg]);
+      await runNotes(distCliAbsPath, work, ["apply", "--vault", vaultArg]);
+      await runNotes(distCliAbsPath, work, ["index", "--vault", vaultArg]);
 
-    await expectJsonDeepEqual(path.join(vaultAbsPath, ".notes", "issues.json"), path.resolve("expected/issues.json"));
-    await expectJsonDeepEqual(path.join(vaultAbsPath, ".notes", "plan.json"), path.resolve("expected/plan.json"));
+      await expectJsonDeepEqual(
+        path.join(vaultAbsPath, ".notes", "issues.json"),
+        path.resolve("expected/issues.json"),
+      );
+      await expectJsonDeepEqual(
+        path.join(vaultAbsPath, ".notes", "plan.json"),
+        path.resolve("expected/plan.json"),
+      );
 
-    await expectDirsEqual(vaultAbsPath, path.resolve("expected/vault_small_after"));
+      await expectDirsEqual(vaultAbsPath, path.resolve("expected/vault_small_after"));
+    } finally {
+      await fs.rm(work, { recursive: true });
+    }
   });
 });

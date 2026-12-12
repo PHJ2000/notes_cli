@@ -570,26 +570,6 @@
     },
     {
       "data": {
-        "candidates": [],
-        "reason": "missing_note"
-      },
-      "fix": {
-        "action": "none",
-        "canAutoFix": false,
-        "risk": "high"
-      },
-      "message": "Broken wiki link (missing_note): Assets/diagram.png",
-      "noteId": "Notes/Embeds.md",
-      "path": "Notes/Embeds.md",
-      "ruleId": "LNK-010",
-      "severity": "error",
-      "span": {
-        "end": 56,
-        "start": 33
-      }
-    },
-    {
-      "data": {
         "candidates": [
           {
             "noteId": "Guides/Intro.md",
@@ -980,10 +960,10 @@
   },
   "summary": {
     "bySeverity": {
-      "error": 6,
+      "error": 5,
       "info": 0,
       "warn": 31
     },
-    "total": 37
+    "total": 36
   }
 }

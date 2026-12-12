@@ -104,4 +104,3 @@ function patchesForIssue(issue: Issue): Patch[] {
   }
   return [];
 }
-

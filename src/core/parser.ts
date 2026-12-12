@@ -1,8 +1,17 @@
 import path from "node:path";
 
-import yaml from "js-yaml";
+import { yamlMap } from "./yaml.js";
 
-import type { AttachmentRef, FrontmatterInfo, Heading, Link, NotesConfig, ParsedNote, Span, TagOccur } from "../shared/types.js";
+import type {
+  AttachmentRef,
+  FrontmatterInfo,
+  Heading,
+  Link,
+  NotesConfig,
+  ParsedNote,
+  Span,
+  TagOccur,
+} from "../shared/types.js";
 import { buildUtf8ByteOffsets, byteSpanFromStringSpan } from "./utf8.js";
 import { slugifyObsidianHeading } from "./resolver.js";
 import { normalizeTag } from "./tags.js";
@@ -72,6 +81,14 @@ export function parseNote(input: ParseInput): ParsedNote {
   protectedSpans.push(...fences);
 
   const refDefLines = findReferenceDefinitionLines(text, bodyStartIndex, fences);
+  for (const match of text.matchAll(/<!--[\s\S]*?(?:-->|$)|%%[\s\S]*?(?:%%|$)|https?:\/\/[^\s<>]+/gi)) {
+    if (
+      !isInsideMergedSpans(fences, match.index) &&
+      text[match.index - 1] !== "<" &&
+      text[match.index - 1] !== "("
+    )
+      refDefLines.push({ start: match.index, end: match.index + match[0].length });
+  }
   protectedSpans.push(...refDefLines);
 
   const inlineCode = findInlineCodeSpans(text, bodyStartIndex, fences, refDefLines);
@@ -104,7 +121,11 @@ export function parseNote(input: ParseInput): ParsedNote {
 }
 
 function computeTitle(notePath: string, frontmatterData: unknown, headings: Heading[]): string {
-  if (isRecord(frontmatterData) && typeof frontmatterData.title === "string" && frontmatterData.title.trim().length > 0) {
+  if (
+    isRecord(frontmatterData) &&
+    typeof frontmatterData.title === "string" &&
+    frontmatterData.title.trim().length > 0
+  ) {
     return frontmatterData.title.trim();
   }
   const h1 = headings.find((h) => h.level === 1);
@@ -134,7 +155,8 @@ function parseFrontmatter(
   text: string,
   byteOffsets: Uint32Array,
 ): { frontmatter: FrontmatterInfo; bodyStartIndex: number } {
-  const startsWithLf = contentBytes.length >= 4 && contentBytes.subarray(0, 4).equals(Buffer.from("---\n", "utf8"));
+  const startsWithLf =
+    contentBytes.length >= 4 && contentBytes.subarray(0, 4).equals(Buffer.from("---\n", "utf8"));
   const startsWithCrlf =
     contentBytes.length >= 5 && contentBytes.subarray(0, 5).equals(Buffer.from("---\r\n", "utf8"));
   if (!startsWithLf && !startsWithCrlf) {
@@ -146,7 +168,7 @@ function parseFrontmatter(
   const yamlStartIndex = openingLineEnd + 1;
 
   let searchIndex = yamlStartIndex;
-  while (searchIndex <= text.length) {
+  while (searchIndex < text.length) {
     const lineEnd = findLineEnd(text, searchIndex);
     const line = text.slice(searchIndex, lineEnd).replace(/\r?\n$/, "");
     if (/^---\s*$/.test(line)) {
@@ -157,9 +179,9 @@ function parseFrontmatter(
 
       let data: unknown = undefined;
       try {
-        data = yaml.load(rawText);
+        data = yamlMap(rawText).toJS({ maxAliasCount: 0 });
       } catch {
-        data = undefined;
+        return { frontmatter: { exists: true, invalid: true, rawSpan, rawText }, bodyStartIndex };
       }
 
       return { frontmatter: { exists: true, rawSpan, rawText, data }, bodyStartIndex };
@@ -167,7 +189,7 @@ function parseFrontmatter(
     searchIndex = lineEnd;
   }
 
-  return { frontmatter: { exists: false }, bodyStartIndex: 0 };
+  return { frontmatter: { exists: true, invalid: true }, bodyStartIndex: text.length };
 }
 
 function findFencedCodeBlocks(text: string, bodyStartIndex: number): StringSpan[] {
@@ -179,14 +201,18 @@ function findFencedCodeBlocks(text: string, bodyStartIndex: number): StringSpan[
     const lineEnd = findLineEnd(text, lineStart);
     const line = text.slice(lineStart, lineEnd).replace(/\r?\n$/, "");
     const trimmed = line.trimStart();
-    const markerMatch = /^([`~]{3,})(.*)$/.exec(trimmed);
+    const markerMatch = /^(`{3,}|~{3,})(.*)$/.exec(trimmed);
     if (markerMatch) {
       const marker = markerMatch[1]!;
       const markerChar = marker[0] as "`" | "~";
       const markerLen = marker.length;
       if (!inFence) {
         inFence = { markerChar, markerLen, startIndex: lineStart };
-      } else if (inFence.markerChar === markerChar && inFence.markerLen === markerLen) {
+      } else if (
+        inFence.markerChar === markerChar &&
+        markerLen >= inFence.markerLen &&
+        !markerMatch[2]!.trim()
+      ) {
         spans.push({ start: inFence.startIndex, end: lineEnd });
         inFence = null;
       }
@@ -201,7 +227,11 @@ function findFencedCodeBlocks(text: string, bodyStartIndex: number): StringSpan[
   return spans;
 }
 
-function findReferenceDefinitionLines(text: string, bodyStartIndex: number, fences: StringSpan[]): StringSpan[] {
+function findReferenceDefinitionLines(
+  text: string,
+  bodyStartIndex: number,
+  fences: StringSpan[],
+): StringSpan[] {
   const spans: StringSpan[] = [];
   const fenceSpans = mergeSpans(fences);
   let lineStart = bodyStartIndex;
@@ -317,6 +347,10 @@ function extractLinks(
     }
     const end = text.indexOf("]]", start + 2);
     if (end === -1) break;
+    if (text[start - 1] === "\\" || text.slice(start, end).includes("\n") || isInsideMergedSpans(merged, end)) {
+      idx = start + 2;
+      continue;
+    }
     const isEmbed = start > 0 && text[start - 1] === "!" && !isInsideMergedSpans(merged, start - 1);
     const rawStart = isEmbed ? start - 1 : start;
     const rawEnd = end + 2;
@@ -357,11 +391,16 @@ function extractLinks(
   return links.sort((a, b) => a.span.start - b.span.start || a.span.end - b.span.end);
 }
 
-function parseWikiInner(inner: string): { targetRaw: string; anchorRaw: string | null; aliasText: string | null } {
+function parseWikiInner(inner: string): {
+  targetRaw: string;
+  anchorRaw: string | null;
+  aliasText: string | null;
+} {
   const pipe = inner.indexOf("|");
-  const hash = inner.indexOf("#");
+
   const aliasText = pipe !== -1 ? inner.slice(pipe + 1) : null;
   const beforeAlias = pipe !== -1 ? inner.slice(0, pipe) : inner;
+  const hash = beforeAlias.indexOf("#");
   const anchorRaw = hash !== -1 ? beforeAlias.slice(hash + 1) : null;
   const targetRaw = hash !== -1 ? beforeAlias.slice(0, hash) : beforeAlias;
   return { targetRaw, anchorRaw, aliasText };
@@ -384,15 +423,41 @@ function extractMarkdownAndRefLinks(
       continue;
     }
 
-    const isImage = openBracket > 0 && text[openBracket - 1] === "!" && !isInsideMergedSpans(protectedSpans, openBracket - 1);
+    const isImage =
+      openBracket > 0 && text[openBracket - 1] === "!" && !isInsideMergedSpans(protectedSpans, openBracket - 1);
     const start = isImage ? openBracket - 1 : openBracket;
 
     const closeBracket = text.indexOf("]", openBracket + 1);
     if (closeBracket === -1) break;
 
+    if (text[openBracket + 1] === "[" || text[closeBracket + 1] === "]") {
+      idx = closeBracket + 1;
+      continue;
+    }
+    if (text[openBracket - 1] === "\\") {
+      idx = closeBracket + 1;
+      continue;
+    }
+    const nested = text.lastIndexOf("[", closeBracket);
+    if (nested > openBracket) {
+      idx = nested;
+      continue;
+    }
     const next = text[closeBracket + 1] ?? "";
     if (next === "(") {
-      const closeParen = text.indexOf(")", closeBracket + 2);
+      let closeParen = -1,
+        level = 1;
+      for (let k = closeBracket + 2; k < text.length && text[k] !== "\n"; k++) {
+        if (text[k] === "\\") {
+          k++;
+          continue;
+        }
+        if (text[k] === "(") level++;
+        if (text[k] === ")" && --level === 0) {
+          closeParen = k;
+          break;
+        }
+      }
       if (closeParen === -1) {
         idx = closeBracket + 1;
         continue;
@@ -406,7 +471,9 @@ function extractMarkdownAndRefLinks(
         raw,
         targetRaw,
         span: toByteSpan(byteOffsets, { start, end: rawEnd }),
-        resolved: isExternalUrl(targetRaw.trim()) ? { status: "external", url: targetRaw.trim() } : { status: "ignored" },
+        resolved: isExternalUrl(targetRaw.trim())
+          ? { status: "external", url: targetRaw.trim() }
+          : { status: "ignored" },
       });
       idx = rawEnd;
       continue;
@@ -458,7 +525,7 @@ function extractInlineTags(
 
     const prev = start > 0 ? text[start - 1] : "";
     if (prev && /[\p{L}\p{N}]/u.test(prev)) continue;
-    if (prev === "/") continue;
+    if (prev === "/" || prev === "#" || prev === "\\" || /^\d+$/.test(m[0].slice(1))) continue;
 
     const rawToken = m[0]!.slice(1);
     const { normalized, usedAlias } = normalizeTag(rawToken, config);
@@ -476,8 +543,16 @@ function extractAttachments(links: Link[], config: NotesConfig): AttachmentRef[]
   const assetsDir = config.assets.assets_dir.replaceAll("\\", "/").replaceAll(/\/+$/g, "");
   const out: AttachmentRef[] = [];
   for (const link of links) {
+    if (link.resolved?.status === "external") continue;
     if (link.type === "image") {
-      const p = normalizePosixPath(link.targetRaw.trim());
+      const p = normalizePosixPath(
+        link.targetRaw
+          .trim()
+          .replace(/^<([^>]+)>.*$/, "$1")
+          .replace(/\s+["'][^"']*["']$/, "")
+          .split(/[?#]/)[0]!,
+      );
+      if (/^[a-z][\w+.-]*:|^\/\//i.test(p)) continue;
       if (p.length === 0) continue;
       out.push({ path: p, exists: false, kind: "image", span: link.span });
       continue;

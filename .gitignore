@@ -5,3 +5,6 @@ tmp
 
 !expected/vault_small_after/.notes/
 !expected/vault_small_after/.notes/**
+
+release/
+.work/

@@ -696,9 +696,7 @@
           "embed": true,
           "raw": "![[Assets/diagram.png]]",
           "resolved": {
-            "candidates": [],
-            "reason": "missing_note",
-            "status": "broken"
+            "status": "ignored"
           },
           "span": {
             "end": 56,
@@ -1073,7 +1071,10 @@
         {
           "raw": "[Machine](Concepts/Machine%20Learning.md)",
           "resolved": {
-            "status": "ignored"
+            "anchor": null,
+            "noteId": "Concepts/Machine Learning.md",
+            "path": "Concepts/Machine Learning.md",
+            "status": "ok"
           },
           "span": {
             "end": 83,

@@ -1,3 +1,4 @@
+import { readBytes, under, notePath, atomic, MAX_REPORT } from "./vault.js";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -48,8 +49,8 @@ export async function readTextFileWithMeta(
   relPath: string,
   rootForOutput = vaultAbsPath,
 ): Promise<ReadTextResult> {
-  const absFsPath = path.join(vaultAbsPath, relPath);
-  const [stat, bytes] = await Promise.all([fs.stat(absFsPath), fs.readFile(absFsPath)]);
+  const absFsPath = await under(vaultAbsPath, notePath(relPath));
+  const { stat, bytes } = await readBytes(absFsPath);
   const { encoding, bom, content } = stripUtf8Bom(bytes);
   const text = content.toString("utf8");
   const eol = detectEol(text);
@@ -79,11 +80,12 @@ export function notesDir(vaultAbsPath: string): string {
 
 export async function ensureNotesDir(vaultAbsPath: string): Promise<string> {
   const dir = notesDir(vaultAbsPath);
-  await ensureDir(dir);
+  await under(vaultAbsPath, ".notes/index.json", { internal: true, create: true });
   return dir;
 }
 
 export async function writeJsonFile(absPath: string, value: unknown): Promise<void> {
   const json = stableJsonStringify(value, 2);
-  await fs.writeFile(absPath, json, "utf8");
+  if (Buffer.byteLength(json) > MAX_REPORT) throw Error("결과가 96 MiB를 초과합니다. 범위를 줄여 주세요.");
+  await atomic(absPath, json);
 }

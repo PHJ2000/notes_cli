@@ -51,12 +51,6 @@
       "raw": "[[Missing Note]]",
       "reason": "missing_note",
       "targetRaw": "Missing Note"
-    },
-    {
-      "from": "Notes/Embeds.md",
-      "raw": "![[Assets/diagram.png]]",
-      "reason": "missing_note",
-      "targetRaw": "Assets/diagram.png"
     }
   ],
   "edges": [
@@ -84,6 +78,11 @@
       "from": "Intro.md",
       "to": "Guides/Project Alpha.md",
       "type": "wiki"
+    },
+    {
+      "from": "Tasks/Todo.md",
+      "to": "Concepts/Machine Learning.md",
+      "type": "md"
     }
   ],
   "nodes": [

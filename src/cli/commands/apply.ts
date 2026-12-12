@@ -6,7 +6,12 @@ import type { Command } from "commander";
 import { applyPlan } from "../../core/applier.js";
 import { ensureNotesDir } from "../../core/fsutil.js";
 
-export type ApplyCliResult = { vaultAbsPath: string; filesChanged: number; patchesApplied: number; backupsWritten: number };
+export type ApplyCliResult = {
+  vaultAbsPath: string;
+  filesChanged: number;
+  patchesApplied: number;
+  backupsWritten: number;
+};
 
 export async function runApply(vaultAbsPath: string): Promise<ApplyCliResult> {
   const dir = await ensureNotesDir(vaultAbsPath);

@@ -10,10 +10,16 @@ export type ApplyOptions = {
   backups?: boolean;
 };
 
-export async function applyPlan(vaultAbsPath: string, plan: Plan, options: ApplyOptions = {}): Promise<ApplyResult> {
+export async function applyPlan(
+  vaultAbsPath: string,
+  plan: Plan,
+  options: ApplyOptions = {},
+): Promise<ApplyResult> {
   const backups = options.backups ?? true;
 
-  const ops = [...plan.operations].sort((a, b) => compareString(a.filePath, b.filePath) || compareString(a.opId, b.opId));
+  const ops = [...plan.operations].sort(
+    (a, b) => compareString(a.filePath, b.filePath) || compareString(a.opId, b.opId),
+  );
   const byFile = new Map<string, Operation[]>();
   for (const op of ops) {
     const list = byFile.get(op.filePath) ?? [];
@@ -85,7 +91,8 @@ function preserveFinalNewline(original: Buffer, updated: Buffer): Buffer {
 
   if (originalHas && !updatedHas) return Buffer.concat([updated, eolBytes]);
   if (!originalHas && updatedHas) {
-    if (usesCrlf && updated.length >= 2 && updated[updated.length - 2] === 0x0d) return updated.subarray(0, updated.length - 2);
+    if (usesCrlf && updated.length >= 2 && updated[updated.length - 2] === 0x0d)
+      return updated.subarray(0, updated.length - 2);
     return updated.subarray(0, updated.length - 1);
   }
   return updated;
@@ -118,4 +125,3 @@ async function writeFileAtomicWithRollback(absPath: string, bytes: Buffer, hashH
 
   await fs.rm(stage, { force: true });
 }
-

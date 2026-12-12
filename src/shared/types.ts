@@ -73,6 +73,7 @@ export type FrontmatterInfo = {
   exists: boolean;
   rawSpan?: Span; // YAML content span (excluding delimiter lines)
   rawText?: string;
+  invalid?: boolean;
   data?: unknown;
 };
 
@@ -159,4 +160,3 @@ export type TagsIndex = {
   run: RunInfo;
   tags: { tag: string; notes: string[] }[];
 };
-

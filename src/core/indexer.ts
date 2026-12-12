@@ -15,12 +15,12 @@ export function buildGraphIndex(rootForOutput: string, notes: ParsedNote[]): Gra
 
   for (const note of notes) {
     for (const link of note.links) {
-      if (link.type !== "wiki") continue;
+      if (link.type !== "wiki" && link.type !== "md") continue;
       const resolved = link.resolved;
       if (!resolved) continue;
       if (resolved.status === "ok") {
-        const type = link.embed ? "embed" : "wiki";
-        edgeSet.add(`${note.id} -> ${resolved.noteId} -> ${type}`);
+        const type = link.embed ? "embed" : link.type;
+        edgeSet.add(JSON.stringify([note.id, resolved.noteId, type]));
       } else if (resolved.status === "broken") {
         broken.push({
           from: note.id,
@@ -41,14 +41,19 @@ export function buildGraphIndex(rootForOutput: string, notes: ParsedNote[]): Gra
 
   const edges = [...edgeSet]
     .map((k) => {
-      const [from, to, type] = k.split(" -> ");
+      const [from, to, type] = JSON.parse(k) as [string, string, string];
       return { from, to, type };
     })
-    .sort((a, b) => compareString(a.from, b.from) || compareString(a.to, b.to) || compareString(a.type, b.type));
+    .sort(
+      (a, b) => compareString(a.from, b.from) || compareString(a.to, b.to) || compareString(a.type, b.type),
+    );
 
-  broken.sort((a, b) => compareString(a.from, b.from) || compareString(a.reason, b.reason) || compareString(a.raw, b.raw));
+  broken.sort(
+    (a, b) => compareString(a.from, b.from) || compareString(a.reason, b.reason) || compareString(a.raw, b.raw),
+  );
   ambiguous.sort(
-    (a, b) => compareString(a.from, b.from) || compareString(a.targetRaw, b.targetRaw) || compareString(a.raw, b.raw),
+    (a, b) =>
+      compareString(a.from, b.from) || compareString(a.targetRaw, b.targetRaw) || compareString(a.raw, b.raw),
   );
 
   return { run, nodes, edges, broken, ambiguous };
@@ -75,4 +80,3 @@ export function buildTagsIndex(rootForOutput: string, notes: ParsedNote[], confi
 
   return { run, tags };
 }
-

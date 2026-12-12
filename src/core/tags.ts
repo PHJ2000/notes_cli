@@ -2,10 +2,11 @@ import type { NotesConfig } from "../shared/types.js";
 
 export function normalizeTag(raw: string, config: NotesConfig): { normalized: string; usedAlias: boolean } {
   const trimmed = raw.trim();
-  const alias =
-    config.tags.aliases[trimmed] ??
-    config.tags.aliases[trimmed.toLowerCase()] ??
-    config.tags.aliases[trimmed.toUpperCase()];
+  const aliases = config.tags.aliases;
+  const aliasKey = [trimmed, trimmed.toLowerCase(), trimmed.toUpperCase()].find((key) =>
+    Object.hasOwn(aliases, key),
+  );
+  const alias = aliasKey ? aliases[aliasKey] : undefined;
   const usedAlias = typeof alias === "string";
   const base = (alias ?? trimmed)
     .replaceAll(/[\s_]+/g, "-")
@@ -24,4 +25,3 @@ export function extractFrontmatterTagStrings(frontmatterData: unknown): string[]
   if (Array.isArray(v)) return v.filter((x) => typeof x === "string") as string[];
   return [];
 }
-

@@ -17,7 +17,7 @@ function sortKeysDeep(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sortKeysDeep);
   if (isPlainObject(value)) {
     const entries = Object.entries(value).sort(([a], [b]) => compareString(a, b));
-    const out: Record<string, unknown> = {};
+    const out: Record<string, unknown> = Object.create(null);
     for (const [k, v] of entries) out[k] = sortKeysDeep(v);
     return out;
   }
@@ -27,4 +27,3 @@ function sortKeysDeep(value: unknown): unknown {
 export function stableJsonStringify(value: unknown, indent = 2): string {
   return `${JSON.stringify(sortKeysDeep(value), null, indent)}\n`;
 }
-
