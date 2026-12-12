@@ -1,86 +1,86 @@
-import fs from "node:fs/promises";
-import path from "node:path";
+import type { Operation, Plan, ApplyResult } from "../shared/types.js";
+import { compareString, stableJsonStringify } from "../shared/stable.js";
+import { sha256Hex, stripUtf8Bom } from "./fsutil.js";
+import { applyPatchesToBytes } from "./span.js";
+import { applyChanges, locked, source, type Change } from "./transaction.js";
+import { notePath, MAX_NOTE } from "./vault.js";
+import { yamlMap } from "./yaml.js";
 
-import type { ApplyResult, Operation, Patch, Plan } from "../shared/types.js";
-import { compareString } from "../shared/stable.js";
-import { ensureDir, sha256Hex, stripUtf8Bom } from "./fsutil.js";
-import { applyPatchesToBytes, validatePatches } from "./span.js";
-
-export type ApplyOptions = {
-  backups?: boolean;
-};
-
-export async function applyPlan(
-  vaultAbsPath: string,
-  plan: Plan,
-  options: ApplyOptions = {},
-): Promise<ApplyResult> {
-  const backups = options.backups ?? true;
-
-  const ops = [...plan.operations].sort(
-    (a, b) => compareString(a.filePath, b.filePath) || compareString(a.opId, b.opId),
-  );
-  const byFile = new Map<string, Operation[]>();
-  for (const op of ops) {
-    const list = byFile.get(op.filePath) ?? [];
-    list.push(op);
-    byFile.set(op.filePath, list);
+export type ApplyOptions = { backups?: true; dryRun?: boolean };
+export function subset(plan: Plan, selection?: string[]): Plan {
+  if (!selection) return plan;
+  const paths = new Set(selection.map(notePath));
+  if (paths.size === 0 || paths.size !== selection.length) throw Error("적용할 파일을 중복 없이 선택하세요.");
+  const operations = plan.operations.filter((op) => paths.has(op.filePath));
+  if (new Set(operations.map((op) => op.filePath)).size !== paths.size)
+    throw Error("계획에 없는 파일이 선택되었습니다.");
+  if (operations.length === plan.operations.length) return plan;
+  const riskCounts: Record<string, number> = {};
+  let totalPatches = 0;
+  for (const op of operations) {
+    totalPatches += op.patches.length;
+    riskCounts[op.risk] = (riskCounts[op.risk] ?? 0) + 1;
   }
+  const piece = {
+    profile: plan.profile,
+    root: plan.root,
+    operations,
+    summary: { totalPatches, filesToEdit: paths.size, riskCounts },
+  };
+  return { ...piece, planId: sha256Hex(Buffer.from(stableJsonStringify(piece, 0))) };
+}
 
-  let filesChanged = 0;
+export async function prepare(root: string, plan: Plan) {
+  if (
+    plan.profile !== "obsidian" ||
+    !Array.isArray(plan.operations) ||
+    !/^[a-zA-Z0-9_-]{1,80}$/.test(plan.planId)
+  )
+    throw Error("계획 형식을 확인하세요.");
+  const groups = new Map<string, Operation[]>();
+  for (const op of plan.operations) {
+    if (op.type !== "edit_text" || !Array.isArray(op.patches) || !op.patches.length)
+      throw Error("예상하지 못한 계획입니다.");
+    const key = notePath(op.filePath);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(op);
+  }
+  const changes: Change[] = [];
   let patchesApplied = 0;
-  let backupsWritten = 0;
-
-  for (const [filePath, fileOps] of [...byFile.entries()].sort(([a], [b]) => compareString(a, b))) {
-    const absPath = path.join(vaultAbsPath, filePath);
-    const originalBytes = await fs.readFile(absPath);
-    const { bom, content: contentBytes } = stripUtf8Bom(originalBytes);
-    const currentHash = sha256Hex(contentBytes);
-
-    const expected = uniquePrecondition(fileOps);
-    if (currentHash !== expected) throw new Error(`Precondition failed for ${filePath}: contentHash mismatch`);
-
-    const combinedPatches = combinePatches(fileOps);
-    validatePatches(combinedPatches, contentBytes.length);
-    let updatedContentBytes = applyPatchesToBytes(contentBytes, combinedPatches);
-
-    updatedContentBytes = preserveFinalNewline(contentBytes, updatedContentBytes);
-
-    const updatedBytes = bom.length > 0 ? Buffer.concat([bom, updatedContentBytes]) : updatedContentBytes;
-
-    if (backups) {
-      const backupAbsPath = backupPathFor(vaultAbsPath, plan.planId, filePath);
-      await ensureDir(path.dirname(backupAbsPath));
-      try {
-        await fs.stat(backupAbsPath);
-      } catch {
-        await fs.writeFile(backupAbsPath, originalBytes);
-        backupsWritten += 1;
-      }
+  let size = 0;
+  for (const [file, ops] of [...groups].sort(([a], [b]) => compareString(a, b))) {
+    const { bytes: before, mode } = await source(root, file);
+    const { bom, content } = stripUtf8Bom(before);
+    const hash = sha256Hex(content);
+    if (!ops.every((op) => op.precondition.contentHash === hash))
+      throw Error("Precondition failed · 원본이 변경됐습니다. " + file);
+    const patches = ops.flatMap((op) => op.patches);
+    const body = preserveFinalNewline(content, applyPatchesToBytes(content, patches));
+    if (body.length + bom.length > MAX_NOTE) throw Error("변경 후 노트 크기가 허용 범위를 넘습니다. " + file);
+    const text = body.toString();
+    if (/^---\r?\n/.test(text)) {
+      const raw = text.replace(/^---\r?\n/, "");
+      const end = raw.search(/^---[ \t]*\r?$/m);
+      if (end < 0) throw Error("변경 후 머리말을 확인할 수 없습니다. " + file);
+      yamlMap(raw.slice(0, end));
     }
-
-    await writeFileAtomicWithRollback(absPath, updatedBytes, expected);
-
-    filesChanged += 1;
-    patchesApplied += combinedPatches.length;
+    const after = bom.length ? Buffer.concat([bom, body]) : body;
+    if (before.equals(after)) continue;
+    size += before.length + after.length;
+    if (size > 512 * 1024 * 1024)
+      throw Error("한 번에 적용할 파일이 너무 큽니다. --file로 일부 파일을 지정하세요.");
+    changes.push({ file, before, after, mode });
+    patchesApplied += patches.length;
   }
-
-  return { filesChanged, patchesApplied, backupsWritten };
+  return { changes, patchesApplied };
 }
-
-function uniquePrecondition(ops: Operation[]): string {
-  const set = new Set(ops.map((o) => o.precondition.contentHash));
-  if (set.size !== 1) throw new Error("Plan operations for a file must share the same precondition hash");
-  return [...set][0]!;
-}
-
-function combinePatches(ops: Operation[]): Patch[] {
-  const patches = ops.flatMap((o) => o.patches);
-  return [...patches].sort((a, b) => b.span.start - a.span.start || b.span.end - a.span.end);
-}
-
-function backupPathFor(vaultAbsPath: string, planId: string, filePath: string): string {
-  return path.join(vaultAbsPath, ".notes", "backup", planId, filePath);
+export async function applyPlan(root: string, plan: Plan, options: ApplyOptions = {}): Promise<ApplyResult> {
+  const run = async () => {
+    const { changes, patchesApplied } = await prepare(root, plan);
+    const backupsWritten = options.dryRun ? 0 : await applyChanges(root, plan.planId, changes);
+    return { filesChanged: changes.length, patchesApplied, backupsWritten };
+  };
+  return options.dryRun ? run() : locked(root, run);
 }
 
 function preserveFinalNewline(original: Buffer, updated: Buffer): Buffer {
@@ -96,32 +96,4 @@ function preserveFinalNewline(original: Buffer, updated: Buffer): Buffer {
     return updated.subarray(0, updated.length - 1);
   }
   return updated;
-}
-
-async function writeFileAtomicWithRollback(absPath: string, bytes: Buffer, hashHint: string): Promise<void> {
-  const dir = path.dirname(absPath);
-  const tmp = path.join(dir, `.${path.basename(absPath)}.tmp-${process.pid}-${Date.now()}`);
-  const stage = `${absPath}.notes-orig-${hashHint}`;
-
-  await fs.writeFile(tmp, bytes);
-
-  try {
-    await fs.rename(absPath, stage);
-  } catch (err) {
-    await fs.rm(tmp, { force: true });
-    throw err;
-  }
-
-  try {
-    await fs.rename(tmp, absPath);
-  } catch (err) {
-    try {
-      await fs.rename(stage, absPath);
-    } finally {
-      await fs.rm(tmp, { force: true });
-    }
-    throw err;
-  }
-
-  await fs.rm(stage, { force: true });
 }

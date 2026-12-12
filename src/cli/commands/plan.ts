@@ -1,48 +1,39 @@
-import fs from "node:fs/promises";
 import path from "node:path";
-
 import type { Command } from "commander";
-
-import { loadConfig } from "../../core/config.js";
+import { analyze } from "../../core/analysis.js";
 import { ensureNotesDir, toPosixPath, writeJsonFile } from "../../core/fsutil.js";
-import { lintVault } from "../../core/linter.js";
-import { buildPlan } from "../../core/planner.js";
-import { scanVault } from "../../core/scanner.js";
+import { locked } from "../../core/transaction.js";
+import { output } from "../output.js";
 
-export type PlanResult = { vaultAbsPath: string; filesPlanned: number; planPath: string };
-
-export async function runPlan(vaultAbsPath: string, rootForOutput: string): Promise<PlanResult> {
-  const config = await loadConfig(vaultAbsPath);
-  const index = await scanVault(vaultAbsPath, config, { rootForOutput });
-
-  let issuesFile;
-  const dir = await ensureNotesDir(vaultAbsPath);
-  const issuesPath = path.join(dir, "issues.json");
-  try {
-    const issuesRaw = await fs.readFile(issuesPath, "utf8");
-    issuesFile = JSON.parse(issuesRaw);
-  } catch {
-    issuesFile = await lintVault(vaultAbsPath, rootForOutput, index.notes, config);
-    await writeJsonFile(issuesPath, issuesFile);
-  }
-
-  const plan = buildPlan(rootForOutput, index.notes, issuesFile);
-  const planPath = path.join(dir, "plan.json");
-  await writeJsonFile(planPath, plan);
-  return { vaultAbsPath, filesPlanned: plan.summary.filesToEdit, planPath };
+export async function runPlan(root: string, label: string) {
+  return locked(root, async () => {
+    const dir = await ensureNotesDir(root);
+    // Positions from an earlier lint run may refer to different bytes.
+    const { issues, plan } = await analyze(root, label);
+    await writeJsonFile(path.join(dir, "issues.json"), issues);
+    const planPath = path.join(dir, "plan.json");
+    await writeJsonFile(planPath, plan);
+    return {
+      vaultAbsPath: root,
+      filesPlanned: plan.summary.filesToEdit,
+      patches: plan.summary.totalPatches,
+      planId: plan.planId,
+      planPath,
+    };
+  });
 }
-
-export function registerPlanCommand(program: Command): void {
+export function registerPlanCommand(program: Command) {
   program
     .command("plan")
-    .description("Build plan for autofixable issues and write .notes/plan.json")
+    .description("현재 원본을 다시 검사하고 적용 계획을 작성합니다.")
     .action(async () => {
-      const opts = program.opts<{ vault: string; format: string }>();
-      const vaultAbsPath = path.resolve(opts.vault);
-      const result = await runPlan(vaultAbsPath, toPosixPath(opts.vault));
-      if (opts.format === "json") {
-        // eslint-disable-next-line no-console
-        console.log(JSON.stringify({ command: "plan", ...result }, null, 2));
-      }
+      const { vault } = program.opts();
+      const result = await runPlan(path.resolve(vault), toPosixPath(vault));
+      output(
+        program,
+        "plan",
+        result,
+        `수정 후보 ${result.filesPlanned}개 파일 · ${result.patches}곳\n${result.planPath}\n검토  notes apply --dry-run --vault "${vault}"`,
+      );
     });
 }

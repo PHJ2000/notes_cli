@@ -2,9 +2,10 @@ import { spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
+import { history, readReceipt } from "../src/core/transaction.js";
 import { inspect } from "node:util";
 
-import { describe, it } from "vitest";
+import { describe, it, expect } from "vitest";
 
 import { stableJsonStringify } from "../src/shared/stable.js";
 
@@ -209,6 +210,20 @@ describe("e2e", () => {
         path.resolve("expected/plan.json"),
       );
 
+      // Time-stamped receipts are verified separately from byte-for-byte snapshots.
+      const receipts = await history(vaultAbsPath);
+      const golden = JSON.parse(await fs.readFile("expected/plan.json", "utf8"));
+      expect(receipts).toHaveLength(1);
+      expect(receipts[0]).toMatchObject({
+        state: "applied",
+        planId: golden.planId,
+        count: golden.summary.filesToEdit,
+      });
+      const receipt = await readReceipt(vaultAbsPath, golden.planId);
+      expect(receipt.files.map((f) => f.file)).toEqual(
+        [...new Set(golden.operations.map((op: { filePath: string }) => op.filePath))].sort(),
+      );
+      await fs.unlink(path.join(vaultAbsPath, ".notes", "history", golden.planId + ".json"));
       await expectDirsEqual(vaultAbsPath, path.resolve("expected/vault_small_after"));
     } finally {
       await fs.rm(work, { recursive: true });
