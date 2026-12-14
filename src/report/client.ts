@@ -341,7 +341,11 @@ notes apply --vault VAULT --selection maedeup.json --dry-run
 notes apply --vault VAULT --selection maedeup.json</pre>
    <p>작업 후에는 기록에서 ID를 확인합니다. 복원할 때는 먼저 미리 보고 실제로 되돌릴 때만 --write를 붙입니다.</p>
    <pre>notes history --vault VAULT
-notes restore ID --vault VAULT</pre><p>보고서와 검토 파일은 평문입니다. 로컬에서만 보관하세요.</p>`;
+notes restore ID --vault VAULT --inspect
+notes restore ID --vault VAULT</pre>
+   <p>다시 편집한 노트나 삭제한 노트가 있나요? VAULT 밖의 기존 폴더를 DEST로 지정하면 원본 사본을 따로 꺼낼 수 있습니다. 아래 명령은 미리보기입니다. 실제로 복사할 때만 --write를 붙이세요.</p>
+   <pre>notes restore ID --vault VAULT --copy-to DEST</pre>
+   <p>보고서와 검토 파일은 평문입니다. 로컬에서만 보관하세요.</p>`;
     if (!dialog.open) dialog.showModal();
   }
   for (const control of [input, kind, rule])

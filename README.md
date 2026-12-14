@@ -53,6 +53,26 @@ node release/notes.mjs restore ID --vault './노트' --write
 
 `.notes/history`의 상태는 `pending`(진행 중), `applied`(적용), `interrupted`(중단), `restored`(복원)입니다. 같은 계획을 다시 적용하면 같은 ID와 원본 백업을 사용합니다. 강제 종료로 `.notes/write.lock`이 남았다면 PID와 진행 중인 작업을 확인하고 보관함과 `.notes`를 별도로 복사한 후, 이전 실행이 끝났을 때만 잠금 파일을 옮기세요. `history`와 `restore ID`로 상태를 확인합니다. 해시 대조는 손상과 버전 차이를 확인하기 위한 것이며 서명이나 접근 제어 기능이 아닙니다.
 
+### 이후 편집한 내용과 백업 원본을 둘 다 보관하기
+
+작업 ID에 포함된 모든 파일을 먼저 검사합니다. 다음 명령은 쓰지 않습니다.
+
+```sh
+node release/notes.mjs restore ID --vault './노트' --inspect
+node release/notes.mjs restore ID --vault './노트' --inspect --format json
+```
+
+- 백업을 원본 SHA-256과 대조하고 현재 노트를 원본, 적용 직후, 추가 편집, 없음, 확인 불가로 구분합니다. 잠금이 있으면 표시만 합니다. `canRestore`는 검사 시점의 내용과 잠금 상태를 나타냅니다. 실제 복원은 다시 검증합니다.
+- `canCopy`가 참이면 전체 백업을 사본으로 꺼낼 수 있습니다. 이 값은 저장 공간과 대상 폴더 권한까지 보장하지 않습니다. 손상된 백업이 있으면 정상인 파일만 `--file`로 지정하세요. 원래 위치에 쓰는 복원에는 `--file`을 허용하지 않습니다.
+- 아래 `./원본보관`은 직접 준비한 **보관함 밖의 기존 폴더**입니다. 첫 명령은 미리보기입니다. 둘째 명령은 선택한 Markdown 원본을 새 하위 폴더에 복사합니다. `--file`을 생략하면 해당 작업의 모든 원본을 복사합니다.
+
+```sh
+node release/notes.mjs restore ID --vault './노트' --copy-to './원본보관'
+node release/notes.mjs restore ID --vault './노트' --copy-to './원본보관' --file '읽기/하루 기록.md' --write
+```
+
+사본은 원래 상대 경로와 바이트를 유지하며 매번 새 폴더에 저장됩니다. 현재 노트와 복원 기록은 바뀌지 않습니다. 원본 백업과 사본은 평문입니다. 쓰기가 중단되어 `.incomplete`가 남은 폴더는 사용하지 마세요. 문제를 해소한 뒤 같은 명령을 다시 실행해 새 사본을 확인하세요.
+
 ## 명령과 파일
 
 | 명령 | 결과 |

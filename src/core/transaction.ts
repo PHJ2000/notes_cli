@@ -7,7 +7,6 @@ import {
   codeOf,
   directory,
   notePath,
-  MAX_NOTE,
   under,
   readBytes,
   readInternal,
@@ -171,21 +170,26 @@ export async function applyChanges(root: string, planId: string, changes: Change
   if (changes.length) await commit(root, changes, receipt, "applied");
   return backups;
 }
+export async function originalBytes(root: string, id: string, item: Stamp) {
+  const file = await under(root, ".notes/" + relative(id, item.file), { internal: true });
+  const { bytes } = await readBytes(file);
+  if (sha256Hex(bytes) !== item.before) throw Error("원본 백업을 확인할 수 없습니다. " + item.file);
+  return bytes;
+}
+export const MAX_RESTORE_BYTES = 512 * 1024 * 1024;
 export async function restore(root: string, id: string, write = false) {
   async function run() {
     const receipt = await readReceipt(root, id);
     const changes: Change[] = [];
     let bytes = 0;
     for (const item of receipt.files) {
-      const original = await readInternal(root, relative(id, item.file));
-      if (original.length > MAX_NOTE || sha256Hex(original) !== item.before)
-        throw Error("원본 백업을 확인할 수 없습니다. " + item.file);
+      const original = await originalBytes(root, id, item);
       const current = await source(root, item.file);
       if (current.bytes.equals(original)) continue;
       if (sha256Hex(current.bytes) !== item.after)
         throw Error("수정 이후 편집한 파일은 덮어쓰지 않습니다. " + item.file);
       bytes += original.length + current.bytes.length;
-      if (bytes > 512 * 1024 * 1024) throw Error("복원 범위가 너무 큽니다.");
+      if (bytes > MAX_RESTORE_BYTES) throw Error("복원 범위가 너무 큽니다.");
       changes.push({ file: item.file, before: current.bytes, after: original, mode: current.mode });
     }
     if (write && changes.length) await commit(root, changes, receipt, "restored");

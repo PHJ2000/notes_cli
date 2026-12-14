@@ -60,6 +60,7 @@ async function shots(width) {
     await p.locator("[data-choose]").first().click();
     await check();
     await p.locator("#basket").click();
+    await p.getByText("notes restore ID --vault VAULT --copy-to DEST", { exact: true }).waitFor();
     await check();
     const raw = await download(p, "save");
     const choice = JSON.parse(raw);
@@ -128,11 +129,20 @@ try {
   assert.deepEqual(apply.files, ["Concepts/Machine Learning.md"]);
   assert.notDeepEqual(await readFile(path), before);
   assert.deepEqual(await readFile(second), untouched);
+  const inspection = run("restore", apply.planId, "--inspect");
+  assert.equal(inspection.canRestore, true);
+  assert.equal(inspection.pending, 1);
+  const previewCopy = run("restore", apply.planId, "--copy-to", work);
+  assert.equal(previewCopy.directory, null);
+  const copy = run("restore", apply.planId, "--copy-to", work, "--file", apply.files[0], "--write");
+  assert.deepEqual(await readFile(join(copy.directory, apply.files[0])), before);
+  assert.notDeepEqual(await readFile(path), before);
+  assert.equal(run("history").items[0].state, "applied");
   const restore = run("restore", apply.planId, "--write");
   assert.equal(restore.count, 1);
   assert.deepEqual(await readFile(path), before);
   assert.deepEqual(errors, []);
-  console.log(engine, "report → selection → dry-run → apply → restore verified");
+  console.log(engine, "report → selection → dry-run → apply → inspect → original copy → restore verified");
 } finally {
   await browser.close();
   await rm(work, { recursive: true });

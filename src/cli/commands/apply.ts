@@ -3,6 +3,7 @@ import type { Command } from "commander";
 import { analyze } from "../../core/analysis.js";
 import { readBytes, readInternal } from "../../core/vault.js";
 import { subset, prepare } from "../../core/applier.js";
+import { copyOriginals, inspectRestore } from "../../core/recovery.js";
 import { locked, applyChanges, history, restore } from "../../core/transaction.js";
 import { stableJsonStringify } from "../../shared/stable.js";
 import { toPosixPath } from "../../core/fsutil.js";
@@ -59,7 +60,7 @@ export function registerApplyCommand(program: Command) {
         program,
         "apply",
         result,
-        `${result.preview ? "미리보기" : "적용"} · ${result.filesChanged}개 파일 · ${result.patchesApplied}곳\n${result.files.join("\n")}\n${result.backupsWritten ? "복원 ID  " + result.planId : ""}`.trimEnd(),
+        `${result.preview ? "미리보기" : "적용"} · ${result.filesChanged}개 파일 · ${result.patchesApplied}곳\n${result.files.join("\n")}\n${!result.preview && result.filesChanged ? "복원 ID  " + result.planId : ""}`.trimEnd(),
       );
     });
   program
@@ -78,14 +79,76 @@ export function registerApplyCommand(program: Command) {
   program
     .command("restore <id>")
     .description("원본으로 되돌릴 수 있는 노트를 확인합니다.")
-    .option("--write", "검증 후 원본으로 되돌립니다.")
-    .action(async (id: string, opts: { write?: boolean }) => {
-      const result = await restore(path.resolve(program.opts().vault), id, !!opts.write);
-      output(
-        program,
-        "restore",
-        result,
-        `${result.preview ? "복원 미리보기" : "복원 완료"} · ${result.count}개 파일\n${result.files.join("\n")}\n${result.preview ? "실제 복원 시 --write를 붙이세요." : ""}`.trimEnd(),
-      );
-    });
+    .option("--inspect", "백업과 현재 노트 상태를 파일별로 확인합니다. 쓰지 않습니다.")
+    .option("--copy-to <folder>", "보관함 밖 기존 폴더에 원본 복사본을 새로 만듭니다. 기본은 미리보기입니다.")
+    .option("--file <path...>", "--copy-to에서 필요한 원본만 선택합니다.")
+    .option("--write", "검증 후 복원하거나 --copy-to로 지정한 곳에 복사합니다.")
+    .action(
+      async (id: string, opts: { write?: boolean; inspect?: boolean; copyTo?: string; file?: string[] }) => {
+        const root = path.resolve(program.opts().vault);
+        if (opts.inspect && (opts.write || opts.copyTo !== undefined || opts.file))
+          throw Error("--inspect는 다른 복원 옵션과 함께 쓸 수 없습니다.");
+        if (opts.file && opts.copyTo === undefined)
+          throw Error("복원할 파일 선택은 --copy-to와 함께 사용하세요.");
+        if (opts.inspect) {
+          const result = await inspectRestore(root, id);
+          const backup = { valid: "정상", missing: "없음", invalid: "검증 실패" };
+          const current = {
+            original: "이미 원본",
+            applied: "적용 직후",
+            edited: "추가 편집",
+            missing: "없음",
+            unreadable: "확인 불가",
+          };
+          output(
+            program,
+            "restore",
+            result,
+            [
+              `복원 점검 · ${result.count}개 파일 · 적용 상태 ${result.pending}개`,
+              ...result.items.map((f) => `백업 ${backup[f.backup]} · 현재 ${current[f.current]}  ${f.file}`),
+              result.writeLock
+                ? "쓰기 잠금 확인 · 작업이 끝난 뒤 다시 점검하세요."
+                : result.canRestore
+                  ? "내용 검증 통과 · 실제 복원 전에 다시 검증합니다."
+                  : "전체 복원 중단 · 현재 노트를 보존하세요.",
+              result.canCopy
+                ? "원본 사본은 --copy-to로 확인하세요."
+                : "정상 백업만 --copy-to와 --file로 선택하세요.",
+            ].join("\n"),
+          );
+          return;
+        }
+        if (opts.copyTo !== undefined) {
+          const result = await copyOriginals(
+            root,
+            id,
+            opts.copyTo,
+            !!opts.write,
+            opts.file?.map(toPosixPath),
+          );
+          output(
+            program,
+            "restore",
+            result,
+            [
+              `원본 복사 ${result.preview ? "미리보기" : "완료"} · ${result.count}개 파일 · ${result.bytes}바이트`,
+              ...result.files,
+              result.directory ? "복사본  " + result.directory : "저장할 상위 폴더  " + result.parent,
+              result.preview
+                ? "새 하위 폴더에 복사하려면 --write를 붙이세요."
+                : "보관함과 복원 기록은 그대로입니다.",
+            ].join("\n"),
+          );
+          return;
+        }
+        const result = await restore(root, id, !!opts.write);
+        output(
+          program,
+          "restore",
+          result,
+          `${result.preview ? "복원 미리보기" : "복원 완료"} · ${result.count}개 파일\n${result.files.join("\n")}\n${result.preview ? "실제 복원 시 --write를 붙이세요." : ""}`.trimEnd(),
+        );
+      },
+    );
 }
