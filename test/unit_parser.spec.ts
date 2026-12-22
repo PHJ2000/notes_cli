@@ -105,3 +105,32 @@ describe("parser", () => {
     expect(contentBytes.subarray(tag.span.start, tag.span.end).toString("utf8")).toBe("#ML");
   });
 });
+
+describe("한 줄에서 코드와 일반 태그 구분", () => {
+  function parse(text: string) {
+    const contentBytes = Buffer.from(text);
+    return parseNote({ config: CONFIG, meta: metaFor("한글.md", contentBytes), contentBytes, text });
+  }
+
+  it.each(["https://example.com", "<!-- 참고 -->", "%%주석%%", "<code>설명</code>"])(
+    "%s 뒤의 코드 예제를 태그나 링크 수정 대상으로 보지 않는다",
+    (prefix) => {
+      const text = prefix + " 📝 `#CODE_HERE [[예시]]` #REAL_TAG\r\n";
+      const parsed = parse(text);
+      expect(parsed.links).toEqual([]);
+      expect(parsed.inlineTags.map((t) => t.raw)).toEqual(["REAL_TAG"]);
+      const { start, end } = parsed.inlineTags[0]!.span;
+      expect(Buffer.from(text).subarray(start, end).toString()).toBe("#REAL_TAG");
+    },
+  );
+
+  it("더 긴 백틱 묶음은 짧은 코드 구간의 닫는 표시가 아니다", () => {
+    const parsed = parse("문장 `앞 `` #CODE_ONLY 뒤` #REAL_TAG");
+    expect(parsed.inlineTags.map((t) => t.raw)).toEqual(["REAL_TAG"]);
+  });
+
+  it("댓글 안의 백틱이 다른 코드 구간의 시작이나 끝을 가리지 않는다", () => {
+    const parsed = parse("<!-- ` --> #BEFORE `#CODE_ONLY` #AFTER");
+    expect(parsed.inlineTags.map((t) => t.raw)).toEqual(["BEFORE", "AFTER"]);
+  });
+});

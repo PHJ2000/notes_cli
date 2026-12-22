@@ -267,10 +267,6 @@ function findInlineCodeSpans(
 
   let lineStart = bodyStartIndex;
   while (lineStart < text.length) {
-    if (isInsideMergedSpans(base, lineStart)) {
-      lineStart = findLineEnd(text, lineStart);
-      continue;
-    }
     const lineEnd = findLineEnd(text, lineStart);
     const line = text.slice(lineStart, lineEnd);
 
@@ -280,11 +276,19 @@ function findInlineCodeSpans(
       if (tickStart === -1) break;
       let tickLen = 1;
       while (tickStart + tickLen < line.length && line[tickStart + tickLen] === "`") tickLen++;
-      const close = line.indexOf("`".repeat(tickLen), tickStart + tickLen);
-      if (close === -1) {
-        i = tickStart + tickLen;
-        continue;
+      // A URL or comment may cover only the beginning of this line.
+      // Ignore delimiters inside it, but scan the text that follows.
+      i = tickStart + tickLen;
+      if (isInsideMergedSpans(base, lineStart + tickStart)) continue;
+      const delimiter = "`".repeat(tickLen);
+      let close = line.indexOf(delimiter, i);
+      while (close !== -1 && line[close + tickLen] === "`") {
+        // A longer backtick run is literal content, not a closing delimiter.
+        let after = close + tickLen;
+        while (line[after] === "`") after++;
+        close = line.indexOf(delimiter, after);
       }
+      if (close === -1) continue;
       spans.push({ start: lineStart + tickStart, end: lineStart + close + tickLen });
       i = close + tickLen;
     }
