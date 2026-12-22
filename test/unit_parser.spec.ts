@@ -134,3 +134,24 @@ describe("한 줄에서 코드와 일반 태그 구분", () => {
     expect(parsed.inlineTags.map((t) => t.raw)).toEqual(["BEFORE", "AFTER"]);
   });
 });
+
+describe("문자 인덱스와 UTF-8 바이트 위치", () => {
+  it.each(["\n", "\r\n"])("이모지 뒤에 있는 링크와 태그를 원문 그대로 찾는다 (%j)", (eol) => {
+    const text = [
+      "---", "title: 한글 🗂️", "---", "# 머리 🌊",
+      "🇰🇷 [[기록#문단|공부]] 🌸 [참고](메모(1).md) ![[Assets/꽃.png]]",
+      "<https://example.org/a> [자료][ref] #REAL_TAG 🏕️ #새기록",
+      "[ref]: 자료.md", "`#가짜`",
+    ].join(eol);
+    const contentBytes = Buffer.from(text, "utf8");
+    const parsed = parseNote({ config: CONFIG, meta: metaFor("예시.md", contentBytes), contentBytes, text });
+    const slice = ({start,end}:{start:number;end:number}) => contentBytes.subarray(start,end).toString();
+    expect(parsed.title).toBe("한글 🗂️");
+    expect(parsed.links.map(l=>slice(l.span))).toEqual([
+      "[[기록#문단|공부]]", "[참고](메모(1).md)", "![[Assets/꽃.png]]", "<https://example.org/a>", "[자료][ref]",
+    ]);
+    expect(parsed.inlineTags.map(t=>slice(t.span))).toEqual(["#REAL_TAG","#새기록"]);
+    expect(parsed.attachments.map(a=>slice(a.span))).toEqual(["![[Assets/꽃.png]]"]);
+    expect(parsed.headings.map(h=>slice(h.span))).toEqual(["# 머리 🌊"]);
+  });
+});

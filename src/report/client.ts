@@ -1,10 +1,8 @@
 import type { Snapshot, Finding, Card } from "./data.js";
 
-// Embedded as a plain script. All untrusted text is read as JSON and escaped at the DOM boundary.
-export function boot() {
-  type Tag = { tag: string; paths: string[] };
-  type Row = Tag | Card | Finding;
-  type View = "notes" | "issues" | "tags";
+import type { Row, View, createReportIndex, reportCsv as formatReportCsv } from "./model.js";
+// Embedded as a plain script. Keep DOM access and escaping at this boundary.
+export function boot(createIndex: typeof createReportIndex, reportCsv: typeof formatReportCsv) {
   const get = (id: string) => document.getElementById(id)!;
   const input = get("query") as HTMLInputElement;
   const kind = get("kind") as HTMLSelectElement;
@@ -14,30 +12,7 @@ export function boot() {
   const escape = (s: string) =>
     s.replace(/[<>"&']/g, (c) => ({ '"': "&quot;", "'": "&#39;", "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
   const labels: Record<string, string> = { TAG: "태그", FM: "머리말", LNK: "링크", NAM: "이름", AST: "첨부" };
-  const notes = new Map(data.notes.map((note) => [note.path, note]));
-  const allTags = new Map<string, Tag>();
-  const repairs = new Map<string, Finding[]>();
-  const problems = new Map<string, Finding[]>();
-  for (const n of data.notes)
-    for (const tag of n.tags) {
-      if (!allTags.has(tag)) allTags.set(tag, { tag, paths: [] });
-      allTags.get(tag)!.paths.push(n.path);
-    }
-  for (const issue of data.items) {
-    if (!problems.has(issue.path)) problems.set(issue.path, []);
-    problems.get(issue.path)!.push(issue);
-    if (issue.repair) {
-      if (!repairs.has(issue.path)) repairs.set(issue.path, []);
-      repairs.get(issue.path)!.push(issue);
-    }
-  }
-  const tags = [...allTags.values()].sort(
-    (a, b) => b.paths.length - a.paths.length || a.tag.localeCompare(b.tag, "ko"),
-  );
-  const ordered = [...data.notes].sort((a, b) => b.to.length + b.from.length - a.to.length - a.from.length);
-  const folders = [
-    ...new Set(data.notes.map((n) => (n.path.includes("/") ? n.path.split("/")[0]! : "[최상위]"))),
-  ].sort();
+  const { notes, allTags, repairs, problems, tags, folders, filtered } = createIndex(data);
   const chosen = new Set<string>();
   const per = 12;
   let focusPath = "";
@@ -82,58 +57,6 @@ export function boot() {
     for (const el of document.querySelectorAll<HTMLButtonElement>("[data-view]"))
       el.setAttribute("aria-pressed", String(el.dataset.view === view));
     render();
-  }
-  const reduce = (s: string) => s.normalize("NFC").toLocaleLowerCase();
-  function filtered() {
-    const terms = reduce(input.value).trim().split(/\s+/).filter(Boolean);
-    const type = kind.value,
-      key = rule.value;
-    const pool: Row[] = view === "issues" ? data.items : view === "notes" ? ordered : tags;
-    return pool.filter((item) => {
-      let tokens: string[];
-      if ("tag" in item) {
-        if ((type === "single" && item.paths.length !== 1) || (type === "many" && item.paths.length < 2))
-          return false;
-        tokens = [item.tag, ...item.paths];
-      } else {
-        const note = notes.get(item.path);
-        if (type === "chosen" && !chosen.has(item.path)) return false;
-        if ("rule" in item) {
-          if (focusPath && item.path !== focusPath) return false;
-          if (key !== "all" && !item.rule.startsWith(key + "-")) return false;
-          if (
-            (type === "repair" && !item.repair) ||
-            (type === "manual" && item.repair) ||
-            (type === "error" && item.level !== "error")
-          )
-            return false;
-          tokens = [
-            item.path,
-            item.label,
-            item.before,
-            item.after,
-            item.info,
-            item.rule,
-            note?.title ?? "",
-            ...(note?.tags ?? []),
-          ];
-        } else {
-          const connected = item.from.length + item.to.length > 0;
-          const folder = item.path.includes("/") ? item.path.split("/")[0] : "[최상위]";
-          if (key !== "all" && folders[Number(key.slice(1))] !== folder) return false;
-          if (
-            (type === "solo" && connected) ||
-            (type === "some" && !connected) ||
-            (type === "repair" && !repairs.has(item.path))
-          )
-            return false;
-          tokens = [item.title, item.path, ...item.tags];
-        }
-      }
-      if (!terms.length) return true;
-      const text = reduce(tokens.join(" "));
-      return terms.every((term) => text.includes(term));
-    });
   }
   const badge = (item: Finding) =>
     item.repair
@@ -239,7 +162,7 @@ export function boot() {
     );
   }
   function render(target?: Row) {
-    visible = filtered();
+    visible = filtered({view, chosen, focusPath, query: input.value, type: kind.value, key: rule.value});
     if (target && visible.includes(target)) page = Math.floor(visible.indexOf(target) / per);
     page = Math.max(0, Math.min(page, Math.ceil(visible.length / per) - 1));
     const start = page * per;
@@ -284,41 +207,8 @@ export function boot() {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   }
-  const clean = (s: string | number | null) => {
-    const text = String(s ?? "");
-    return (
-      '"' +
-      (/^[\s\u0000-\u001f]*[=+@-]/.test(text) || /^[\r\n\t]/.test(text) ? "'" : "") +
-      text.replaceAll('"', '""') +
-      '"'
-    );
-  };
   function csv() {
-    const rows: (string | number | null)[][] = [
-      view === "issues"
-        ? ["경로", "줄", "규칙", "항목", "조치", "선택"]
-        : view === "notes"
-          ? ["경로", "이름", "들어옴", "나감", "태그"]
-          : ["태그", "노트 수"],
-    ];
-    for (const item of visible) {
-      if ("tag" in item) rows.push([item.tag, item.paths.length]);
-      else if ("rule" in item)
-        rows.push([
-          item.path,
-          item.line,
-          item.rule,
-          item.label,
-          item.repair ? "수정 후보" : "직접 확인",
-          item.repair && chosen.has(item.path) ? "선택" : "",
-        ]);
-      else rows.push([item.path, item.title, item.from.length, item.to.length, item.tags.join(", ")]);
-    }
-    download(
-      "maedeup-" + view + ".csv",
-      "text/csv;charset=utf-8",
-      "\ufeff" + rows.map((row) => row.map(clean).join(",")).join("\r\n") + "\r\n",
-    );
+    download("maedeup-" + view + ".csv", "text/csv;charset=utf-8", reportCsv(view, visible, chosen));
   }
   function basket(help = false) {
     get("heading").textContent = help ? "보고서 사용 안내" : "수정 목록 · " + chosen.size + "개 파일";

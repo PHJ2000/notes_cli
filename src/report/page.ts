@@ -1,4 +1,5 @@
 import type { Snapshot } from "./data.js";
+import { createReportIndex, reportCsv } from "./model.js";
 import { boot } from "./client.js";
 import { css } from "./style.js";
 export function render(data: Snapshot) {
@@ -44,5 +45,5 @@ export function render(data: Snapshot) {
  </main>
  <dialog aria-labelledby="heading"><div class="modal-top"><h2 id="heading">수정 목록</h2><button id="close">닫기</button></div><div id="body"></div></dialog>
  <script type="application/json" id="data">${json}</script>
- <script>(${boot.toString()})()</script></body></html>`;
+ <script>(${boot.toString()})(${createReportIndex.toString()}, ${reportCsv.toString()})</script></body></html>`;
 }

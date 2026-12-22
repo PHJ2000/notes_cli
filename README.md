@@ -98,6 +98,10 @@ node release/notes.mjs restore ID --vault './노트' --copy-to './원본보관' 
 
 ## 개발과 배포 검증
 
+`src/core/parser.ts`에서 머리말, 보호 구간, 링크와 태그 순으로 해석합니다. `src/core/markdown`에서는 자바스크립트 문자열 기준으로 범위를 다루며, 외부로 반환하는 위치는 BOM을 제외한 UTF-8 바이트 기준입니다. URL이나 짧은 주석 뒤에 나온 한 줄 인라인 코드도 수정에서 제외합니다. `test/unit_parser.spec.ts`에서 이모지, 한글과 두 종류의 줄바꿈을 함께 비교합니다.
+
+`src/report/model.ts`는 필터, 검색 색인과 CSV 생성, `client.ts`는 화면 표시와 선택 동작을 담당합니다. 오프라인 보고서에는 필요한 함수가 직접 포함되므로 실행 시 외부 모듈이 필요 없습니다. 보고서 로직 변경 시 빌드한 CLI로 브라우저 검사를 실행하세요.
+
 ```sh
 npm run build
 npm test
