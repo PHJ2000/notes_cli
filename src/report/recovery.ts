@@ -2,25 +2,21 @@ import path from "node:path";
 import {
   backupLabels as backup,
   currentLabels as current,
-  type Finding,
   externalParent,
   scanRecovery,
 } from "../core/recovery.js";
 import { readReceipt } from "../core/transaction.js";
 import { writeNew } from "../core/vault.js";
-import { difference, type Delta } from "./difference.js";
-import { recoveryView, recoveryStyle } from "./recoveryView.js";
+import { difference } from "./difference.js";
+import { recoveryView, recoveryStyle, type RecoveryPage } from "./recoveryView.js";
 import { header, scriptData } from "./shell.js";
-
-type Entry = Finding & { delta: Delta };
-export type RecoveryPage = { items: Entry[]; backup: typeof backup; current: typeof current };
 
 export async function writeComparison(root: string, id: string, out: string, selected?: string[]) {
   const name = path.basename(out);
   if (!/^[^/\\:\x00-\x1f]+\.html$/i.test(name) || /[\\/]$/.test(out))
     throw Error("새 .html 파일의 경로를 지정하세요.");
   const dest = path.join(await externalParent(root, path.dirname(out)), name);
-  const items: Entry[] = [];
+  const items: RecoveryPage["items"] = [];
   let bytes = 0;
   const { writeLock, receipt } = await scanRecovery(root, id, selected, (check, original, live) => {
     const entry = { ...check, delta: difference(original, live) };

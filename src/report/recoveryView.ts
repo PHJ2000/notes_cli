@@ -1,4 +1,11 @@
-import type { RecoveryPage } from "./recovery.js";
+import type { Finding, backupLabels, currentLabels } from "../core/recovery.js";
+import type { Delta } from "./difference.js";
+
+export type RecoveryPage = {
+  items: (Finding & { delta: Delta })[];
+  backup: typeof backupLabels;
+  current: typeof currentLabels;
+};
 
 export const recoveryStyle = `
 #search{flex:1;min-width:min(230px,100%)}
