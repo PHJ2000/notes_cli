@@ -1,4 +1,4 @@
-import { findLineEnd, isInsideMergedSpans, mergeSpans, type StringSpan } from "./spans.js";
+import { findLineEnd, isInsideMergedSpans, mergeSpans, unprotectedLines, type StringSpan } from "./spans.js";
 
 // String indices are UTF-16 until the parser publishes a source byte span.
 export function protectedRanges(text: string, bodyStartIndex: number): StringSpan[] {
@@ -76,16 +76,8 @@ function findReferenceDefinitionLines(
   fences: StringSpan[],
 ): StringSpan[] {
   const spans: StringSpan[] = [];
-  let lineStart = bodyStartIndex;
-  while (lineStart < text.length) {
-    if (isInsideMergedSpans(fences, lineStart)) {
-      lineStart = findLineEnd(text, lineStart);
-      continue;
-    }
-    const lineEnd = findLineEnd(text, lineStart);
-    const line = text.slice(lineStart, lineEnd).replace(/\r?\n$/, "");
-    if (/^\s*\[[^\]]+\]:\s+\S+/.test(line)) spans.push({ start: lineStart, end: lineEnd });
-    lineStart = lineEnd;
+  for (const { start, end, line } of unprotectedLines(text, bodyStartIndex, fences)) {
+    if (/^\s*\[[^\]]+\]:\s+\S+/.test(line)) spans.push({ start, end });
   }
   return spans;
 }

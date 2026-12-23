@@ -5,7 +5,7 @@ import type { FrontmatterInfo, Heading } from "../../shared/types.js";
 import { yamlMap } from "../yaml.js";
 import { slugifyObsidianHeading } from "../resolver.js";
 import { byteSpanFromStringSpan } from "../utf8.js";
-import { findLineEnd, isInsideMergedSpans, type StringSpan } from "./spans.js";
+import { findLineEnd, unprotectedLines, type StringSpan } from "./spans.js";
 
 export function computeTitle(notePath: string, frontmatterData: unknown, headings: Heading[]): string {
   if (
@@ -72,15 +72,7 @@ export function extractHeadings(
   const headings: Heading[] = [];
   const seen = new Map<string, number>();
 
-  let lineStart = bodyStartIndex;
-  while (lineStart < text.length) {
-    if (isInsideMergedSpans(protectedSpans, lineStart)) {
-      lineStart = findLineEnd(text, lineStart);
-      continue;
-    }
-    const lineEnd = findLineEnd(text, lineStart);
-    const line = text.slice(lineStart, lineEnd).replace(/\r?\n$/, "");
-
+  for (const { start, line } of unprotectedLines(text, bodyStartIndex, protectedSpans)) {
     const m = /^(#{1,6})\s+(.+)$/.exec(line);
     if (m) {
       const level = m[1]!.length;
@@ -93,11 +85,9 @@ export function extractHeadings(
         level,
         text: headingText,
         anchor,
-        span: byteSpanFromStringSpan(byteOffsets, { start: lineStart, end: lineStart + line.length }),
+        span: byteSpanFromStringSpan(byteOffsets, { start, end: start + line.length }),
       });
     }
-
-    lineStart = lineEnd;
   }
 
   return headings;

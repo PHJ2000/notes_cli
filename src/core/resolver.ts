@@ -1,6 +1,7 @@
 import path from "node:path";
 
 import type { Link, NotesConfig, ParsedNote, ResolveCandidate, ResolveResult } from "../shared/types.js";
+import { isRecord } from "../shared/record.js";
 import { compareString } from "../shared/stable.js";
 import { toPosixPath } from "./paths.js";
 
@@ -30,11 +31,26 @@ function noteStem(note: ParsedNote): string {
 
 function aliasesFor(note: ParsedNote): string[] {
   const data = note.frontmatter.data;
-  if (!data || typeof data !== "object" || Array.isArray(data)) return [];
-  const aliases = (data as Record<string, unknown>).aliases ?? (data as Record<string, unknown>).alias;
+  if (!isRecord(data)) return [];
+  const aliases = data.aliases ?? data.alias;
   if (typeof aliases === "string") return [aliases];
   if (Array.isArray(aliases)) return aliases.filter((v) => typeof v === "string") as string[];
   return [];
+}
+
+type NoteLookup = Map<string, ParsedNote[]>;
+type WikiIndex = {
+  byPath: NoteLookup;
+  byStem: NoteLookup;
+  byTitle: NoteLookup;
+  byAlias: NoteLookup;
+  anchorsById: Map<string, Set<string>>;
+};
+
+function indexNote(lookup: NoteLookup, key: string, note: ParsedNote): void {
+  const group = lookup.get(key);
+  if (group) group.push(note);
+  else lookup.set(key, [note]);
 }
 
 export function resolveAllLinks(notes: ParsedNote[], config: NotesConfig): ParsedNote[] {
@@ -45,20 +61,10 @@ export function resolveAllLinks(notes: ParsedNote[], config: NotesConfig): Parse
   const anchorsById = new Map<string, Set<string>>();
 
   for (const note of notes) {
-    const pathKey = normalizePathKey(note.meta.path);
-    byPath.set(pathKey, [...(byPath.get(pathKey) ?? []), note]);
-
-    const stemKey = normalizeKey(noteStem(note));
-    byStem.set(stemKey, [...(byStem.get(stemKey) ?? []), note]);
-
-    const titleKey = normalizeKey(note.title);
-    byTitle.set(titleKey, [...(byTitle.get(titleKey) ?? []), note]);
-
-    for (const alias of aliasesFor(note)) {
-      const aliasKey = normalizeKey(alias);
-      byAlias.set(aliasKey, [...(byAlias.get(aliasKey) ?? []), note]);
-    }
-
+    indexNote(byPath, normalizePathKey(note.meta.path), note);
+    indexNote(byStem, normalizeKey(noteStem(note)), note);
+    indexNote(byTitle, normalizeKey(note.title), note);
+    for (const alias of aliasesFor(note)) indexNote(byAlias, normalizeKey(alias), note);
     anchorsById.set(note.id, new Set(note.headings.map((h) => h.anchor)));
   }
 
@@ -66,15 +72,14 @@ export function resolveAllLinks(notes: ParsedNote[], config: NotesConfig): Parse
     for (const matches of map.values()) matches.sort((a, b) => compareString(a.meta.path, b.meta.path));
   }
 
+  const index = { byPath, byStem, byTitle, byAlias, anchorsById };
   return notes.map((note) => {
     const attachments = new Set(note.attachments.map((a) => a.span.start));
     const links = note.links.map((l) => {
       if (l.type === "wiki" && attachments.has(l.span.start))
         return { ...l, resolved: { status: "ignored" as const } };
       if (l.type === "md") return resolveMarkdown(l, note, config, byPath, anchorsById);
-      return l.type === "wiki"
-        ? resolveWikiLink(l, note, config, { byPath, byStem, byTitle, byAlias, anchorsById })
-        : l;
+      return l.type === "wiki" ? resolveWikiLink(l, note, config, index) : l;
     });
     return { ...note, links };
   });
@@ -84,13 +89,7 @@ function resolveWikiLink(
   link: Link,
   fromNote: ParsedNote,
   config: NotesConfig,
-  idx: {
-    byPath: Map<string, ParsedNote[]>;
-    byStem: Map<string, ParsedNote[]>;
-    byTitle: Map<string, ParsedNote[]>;
-    byAlias: Map<string, ParsedNote[]>;
-    anchorsById: Map<string, Set<string>>;
-  },
+  idx: WikiIndex,
 ): Link {
   const targetTrim = link.targetRaw.trim();
   const anchorTrim = link.anchorRaw ? link.anchorRaw.trim() : "";
@@ -114,12 +113,7 @@ function resolveWikiLink(
 function collectCandidates(
   targetRawTrim: string,
   targetKey: string,
-  idx: {
-    byPath: Map<string, ParsedNote[]>;
-    byStem: Map<string, ParsedNote[]>;
-    byTitle: Map<string, ParsedNote[]>;
-    byAlias: Map<string, ParsedNote[]>;
-  },
+  idx: WikiIndex,
   fromNote: ParsedNote,
 ): ParsedNote[] {
   const set = new Map<string, ParsedNote>();

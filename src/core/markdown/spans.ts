@@ -28,3 +28,14 @@ export function findLineEnd(text: string, start: number): number {
   const idx = text.indexOf("\n", start);
   return idx === -1 ? text.length : idx + 1;
 }
+
+// The end offset includes the original line ending. The text used for matching does not.
+export function* unprotectedLines(text: string, start: number, merged: StringSpan[]) {
+  while (start < text.length) {
+    const end = findLineEnd(text, start);
+    if (!isInsideMergedSpans(merged, start)) {
+      yield { start, end, line: text.slice(start, end).replace(/\r?\n$/, "") };
+    }
+    start = end;
+  }
+}

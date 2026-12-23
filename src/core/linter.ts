@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { Issue, IssuesFile, NotesConfig, ParsedNote, RunInfo } from "../shared/types.js";
+import type { Issue, IssuesFile, NotesConfig, ParsedNote, RunInfo, Span } from "../shared/types.js";
 import { compareString } from "../shared/stable.js";
 import { assetDirectory, toPosixPath } from "./paths.js";
 import { walk } from "./vault.js";
@@ -57,43 +57,35 @@ export async function lintVault(
   return { run, summary, issues };
 }
 
+function replacementIssue(
+  note: ParsedNote,
+  span: Span,
+  before: string,
+  after: string,
+  rule: Pick<Issue, "ruleId" | "message">,
+): Issue {
+  return {
+    ruleId: rule.ruleId,
+    severity: "warn",
+    noteId: note.id,
+    path: note.meta.path,
+    message: rule.message,
+    span,
+    fix: { canAutoFix: true, risk: "low", action: "replace_span", preview: { before, after } },
+    data: { replacement: after },
+  };
+}
+
 function lintInlineTags(note: ParsedNote): Issue[] {
   const issues: Issue[] = [];
   for (const t of note.inlineTags) {
-    if (t.normalized.length === 0) continue;
-    if (t.usedAlias && t.raw !== t.normalized) {
-      issues.push({
-        ruleId: "TAG-020",
-        severity: "warn",
-        noteId: note.id,
-        path: note.meta.path,
-        message: `Replace tag alias #${t.raw} -> #${t.normalized}`,
-        span: t.span,
-        fix: {
-          canAutoFix: true,
-          risk: "low",
-          action: "replace_span",
-          preview: { before: `#${t.raw}`, after: `#${t.normalized}` },
-        },
-        data: { replacement: `#${t.normalized}` } satisfies Record<string, unknown>,
-      });
-    } else if (!t.usedAlias && t.raw !== t.normalized) {
-      issues.push({
-        ruleId: "TAG-001",
-        severity: "warn",
-        noteId: note.id,
-        path: note.meta.path,
-        message: `Normalize tag #${t.raw} -> #${t.normalized}`,
-        span: t.span,
-        fix: {
-          canAutoFix: true,
-          risk: "low",
-          action: "replace_span",
-          preview: { before: `#${t.raw}`, after: `#${t.normalized}` },
-        },
-        data: { replacement: `#${t.normalized}` } satisfies Record<string, unknown>,
-      });
-    }
+    if (!t.normalized || t.raw === t.normalized) continue;
+    const before = `#${t.raw}`;
+    const after = `#${t.normalized}`;
+    issues.push(replacementIssue(note, t.span, before, after, {
+      ruleId: t.usedAlias ? "TAG-020" : "TAG-001",
+      message: `${t.usedAlias ? "Replace tag alias" : "Normalize tag"} ${before} -> ${after}`,
+    }));
   }
   return issues;
 }
@@ -104,21 +96,10 @@ function lintWikiLinkNormalization(note: ParsedNote): Issue[] {
     if (link.type !== "wiki") continue;
     const canonical = canonicalizeWikiLink(link);
     if (canonical === link.raw) continue;
-    issues.push({
+    issues.push(replacementIssue(note, link.span, link.raw, canonical, {
       ruleId: "LNK-020",
-      severity: "warn",
-      noteId: note.id,
-      path: note.meta.path,
       message: "Normalize wiki link spacing",
-      span: link.span,
-      fix: {
-        canAutoFix: true,
-        risk: "low",
-        action: "replace_span",
-        preview: { before: link.raw, after: canonical },
-      },
-      data: { replacement: canonical } satisfies Record<string, unknown>,
-    });
+    }));
   }
   return issues;
 }

@@ -32,6 +32,15 @@ describe("frontmatter byte positions", () => {
     return parseNote({ config: CONFIG, meta: metaFor("폴더\\문서.md", contentBytes), contentBytes, text });
   }
 
+  it("keeps headings, reference definitions and fences separate with CRLF", () => {
+    const text = ["# 시작", "~~~", "# 숨김", "[코드]: #tag", "~~~", "[참조]: #hidden", "# 끝"].join("\r\n");
+    const result = parse(text);
+    expect(result.headings.map((heading) => heading.text)).toEqual(["시작", "끝"]);
+    expect(result.inlineTags).toEqual([]);
+    const { start, end } = result.headings[1]!.span!;
+    expect(Buffer.from(text).subarray(start, end).toString()).toBe("# 끝");
+  });
+
   it.each([
     ["---\n---\n# 본문", "", 4, 4],
     ["---\r\n---  \r\n# 본문", "", 5, 5],

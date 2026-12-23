@@ -1,8 +1,10 @@
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 import { loadConfig } from "../src/core/config.js";
+import { stripUtf8Bom } from "../src/core/fsutil.js";
 import { lintVault } from "../src/core/linter.js";
 import { scanVault } from "../src/core/scanner.js";
 import { compareString } from "../src/shared/stable.js";
@@ -26,6 +28,25 @@ function cmpIssue(a: Issue, b: Issue): number {
 }
 
 describe("linter", () => {
+  it("matches every inline tag and wiki fix to the original byte range", async () => {
+    const vault = path.resolve("fixtures/vault_small");
+    const config = await loadConfig(vault);
+    const { notes } = await scanVault(vault, config, { rootForOutput: "." });
+    const { issues } = await lintVault(vault, ".", notes, config);
+    const rules = new Set<string>();
+    for (const issue of issues) {
+      if (issue.fix?.action !== "replace_span") continue;
+      const { start, end } = issue.span!;
+      const { before, after } = issue.fix.preview!;
+      const { content } = stripUtf8Bom(await readFile(path.join(vault, issue.path)));
+      expect(content.subarray(start, end).toString()).toBe(before);
+      expect(issue.data).toEqual({ replacement: after });
+      expect(after).not.toBe(before);
+      rules.add(issue.ruleId);
+    }
+    expect(rules).toEqual(new Set(["TAG-001", "TAG-020", "LNK-020"]));
+  });
+
   it("finds expected issues and fixes in vault_small", async () => {
     const vaultAbsPath = path.resolve("fixtures/vault_small");
     const rootForOutput = "vault_small";
