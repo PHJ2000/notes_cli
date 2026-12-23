@@ -63,13 +63,27 @@ export async function prepare(root: string, plan: Plan) {
   }
   return { changes, patchesApplied };
 }
-export async function applyPlan(root: string, plan: Plan, options: ApplyOptions = {}): Promise<ApplyResult> {
+// 쓰기 시 계획을 다시 읽고 검증하는 과정까지 같은 잠금으로 보호한다.
+export async function applySelectedPlan(
+  root: string,
+  select: () => Promise<Plan>,
+  { dryRun = false }: ApplyOptions,
+) {
   const run = async () => {
+    const plan = await select();
     const { changes, patchesApplied } = await prepare(root, plan);
-    const backupsWritten = options.dryRun ? 0 : await applyChanges(root, plan.planId, changes);
-    return { filesChanged: changes.length, patchesApplied, backupsWritten };
+    const backupsWritten = dryRun ? 0 : await applyChanges(root, plan.planId, changes);
+    return {
+      planId: plan.planId,
+      files: changes.map((change) => change.file),
+      result: { filesChanged: changes.length, patchesApplied, backupsWritten },
+    };
   };
-  return options.dryRun ? run() : locked(root, run);
+  return dryRun ? run() : locked(root, run);
+}
+
+export async function applyPlan(root: string, plan: Plan, options: ApplyOptions = {}): Promise<ApplyResult> {
+  return (await applySelectedPlan(root, async () => plan, options)).result;
 }
 
 function preserveFinalNewline(original: Buffer, updated: Buffer): Buffer {

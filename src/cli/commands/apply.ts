@@ -2,7 +2,7 @@ import path from "node:path";
 import type { Command } from "commander";
 import { analyze } from "../../core/analysis.js";
 import { readBytes, readInternal } from "../../core/vault.js";
-import { subset, prepare } from "../../core/applier.js";
+import { applySelectedPlan, subset } from "../../core/applier.js";
 import { writeComparison } from "../../report/recovery.js";
 import {
   backupLabels as backup,
@@ -10,7 +10,7 @@ import {
   copyOriginals,
   inspectRestore,
 } from "../../core/recovery.js";
-import { locked, applyChanges, history, restore } from "../../core/transaction.js";
+import { history, restore } from "../../core/transaction.js";
 import { stableJsonStringify } from "../../shared/stable.js";
 import { toPosixPath } from "../../core/paths.js";
 import { vaultOptions } from "../options.js";
@@ -18,7 +18,9 @@ import { output } from "../output.js";
 
 type Choices = { dryRun?: boolean; file?: string[]; selection?: string };
 export async function runApply(root: string, options: Choices = {}) {
-  async function run() {
+  const { dryRun = false, selection } = options;
+  const files = options.file?.map(toPosixPath);
+  async function select() {
     const raw = await readInternal(root, "plan.json");
     const prior = JSON.parse(raw.toString());
     if (typeof prior?.root !== "string" || path.resolve(prior.root) !== path.resolve(root))
@@ -26,10 +28,10 @@ export async function runApply(root: string, options: Choices = {}) {
     const { plan } = await analyze(root, prior.root);
     if (stableJsonStringify(plan) !== stableJsonStringify(prior))
       throw Error("계획 또는 원본이 달라졌습니다. notes plan으로 다시 검사하세요.");
-    let paths = options.file?.map(toPosixPath);
-    if (options.selection) {
+    let paths = files;
+    if (selection) {
       if (paths) throw Error("--file과 --selection 중 하나만 사용하세요.");
-      const data = JSON.parse((await readBytes(path.resolve(options.selection))).bytes.toString());
+      const data = JSON.parse((await readBytes(path.resolve(selection))).bytes.toString());
       if (
         data?.format !== "maedeup/1" ||
         data.planId !== plan.planId ||
@@ -39,20 +41,10 @@ export async function runApply(root: string, options: Choices = {}) {
         throw Error("검토 파일이 현재 계획과 일치하지 않습니다.");
       paths = data.files;
     }
-    const selected = subset(plan, paths);
-    const { changes, patchesApplied } = await prepare(root, selected);
-    const backupsWritten = options.dryRun ? 0 : await applyChanges(root, selected.planId, changes);
-    return {
-      vaultAbsPath: root,
-      preview: !!options.dryRun,
-      filesChanged: changes.length,
-      patchesApplied,
-      backupsWritten,
-      planId: selected.planId,
-      files: changes.map((c) => c.file),
-    };
+    return subset(plan, paths);
   }
-  return options.dryRun ? run() : locked(root, run);
+  const { result, planId, files: changed } = await applySelectedPlan(root, select, { dryRun });
+  return { vaultAbsPath: root, preview: dryRun, ...result, planId, files: changed };
 }
 export function registerApplyCommand(program: Command) {
   program

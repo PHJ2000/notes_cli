@@ -146,3 +146,61 @@ it("limits changes to explicitly selected files and checks the selection digest"
   await restore(root, result.planId, true);
   expect(await read("A.md")).toBe(original.a);
 });
+
+it("같은 계획의 직접 적용과 명령줄 미리보기는 같은 건수를 반환하고 원본을 유지한다", async () => {
+  const { planId } = await plan();
+  const saved = JSON.parse(await read(".notes/plan.json"));
+  const direct = await applyPlan(root, saved, { dryRun: true });
+  const cli = await runApply(root, { dryRun: true });
+  expect(direct).toEqual({
+    filesChanged: cli.filesChanged,
+    patchesApplied: cli.patchesApplied,
+    backupsWritten: 0,
+  });
+  expect(cli).toMatchObject({ planId, preview: true, files: ["A.md", "B.md"] });
+  expect(await read("A.md")).toBe(original.a);
+  expect(await read("B.md")).toBe(original.b);
+  expect(await history(root)).toEqual([]);
+  const applied = await applyPlan(root, saved);
+  expect(applied).toEqual({ ...direct, backupsWritten: 2 });
+  await restore(root, planId, true);
+  expect(await read("A.md")).toBe(original.a);
+  expect(await read("B.md")).toBe(original.b);
+});
+
+it("계획을 읽기 전에 잠금을 확인하고 선택 검증 실패 시 잠금을 해제한다", async () => {
+  await plan();
+  const missing = { selection: file("missing.json") };
+  await locked(root, async () => {
+    await expect(runApply(root, missing)).rejects.toThrow(/다른 작업/);
+  });
+  await expect(runApply(root, missing)).rejects.toThrow();
+  expect(await history(root)).toEqual([]);
+  expect((await runApply(root, { file: ["B.md"] })).files).toEqual(["B.md"]);
+  expect(await read("A.md")).toBe(original.a);
+});
+
+it("미리보기 도중 호출자가 옵션을 재사용해도 선택한 노트와 쓰기 여부를 유지한다", async () => {
+  await plan();
+  const options = { dryRun: true, file: ["A.md"] };
+  const pending = runApply(root, options);
+  options.dryRun = false;
+  options.file[0] = "B.md";
+  const preview = await pending;
+  expect(preview).toMatchObject({ preview: true, files: ["A.md"], backupsWritten: 0 });
+  expect(await history(root)).toEqual([]);
+  expect(await read("A.md")).toBe(original.a);
+  expect(await read("B.md")).toBe(original.b);
+});
+
+it("직접 적용의 미리보기도 호출 시점의 옵션만 사용한다", async () => {
+  await plan();
+  const saved = JSON.parse(await read(".notes/plan.json"));
+  const options = { dryRun: true };
+  const pending = applyPlan(root, saved, options);
+  options.dryRun = false;
+  expect(await pending).toMatchObject({ filesChanged: 2, backupsWritten: 0 });
+  expect(await history(root)).toEqual([]);
+  expect(await read("A.md")).toBe(original.a);
+  expect(await read("B.md")).toBe(original.b);
+});

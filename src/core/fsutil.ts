@@ -1,6 +1,5 @@
 import { readBytes, under, notePath, atomic, MAX_REPORT } from "./vault.js";
 import crypto from "node:crypto";
-import fs from "node:fs/promises";
 import path from "node:path";
 
 import { toPosixPath } from "./paths.js";
@@ -65,10 +64,6 @@ export async function readTextFileWithMeta(
     contentHash,
   };
   return { meta, absFsPath, bom, contentBytes: content, text };
-}
-
-export async function ensureDir(absDirPath: string): Promise<void> {
-  await fs.mkdir(absDirPath, { recursive: true });
 }
 
 export function notesDir(vaultAbsPath: string): string {

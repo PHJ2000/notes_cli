@@ -3,22 +3,26 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { Plan } from "../src/shared/types.js";
 import { applyPlan } from "../src/core/applier.js";
-import { ensureDir, stripUtf8Bom } from "../src/core/fsutil.js";
+import { stripUtf8Bom } from "../src/core/fsutil.js";
 
 function sha256Hex(bytes: Buffer): string {
   return crypto.createHash("sha256").update(bytes).digest("hex");
 }
 
 describe("applier", () => {
-  it("applies patches atomically and preserves BOM/CRLF", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "notes-cli-applier-"));
-    const vaultAbsPath = path.join(root, "vault");
-    await ensureDir(vaultAbsPath);
+  let vaultAbsPath: string;
 
+  beforeEach(async () => {
+    vaultAbsPath = await fs.mkdtemp(path.join(os.tmpdir(), "notes-cli-applier-"));
+  });
+  afterEach(async () => {
+    await fs.rm(vaultAbsPath, { recursive: true, force: true });
+  });
+  it("applies patches atomically and preserves BOM/CRLF", async () => {
     const relPath = "Note.md";
     const absPath = path.join(vaultAbsPath, relPath);
 
@@ -80,10 +84,6 @@ describe("applier", () => {
   });
 
   it("preserves no-final-newline", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "notes-cli-applier-"));
-    const vaultAbsPath = path.join(root, "vault");
-    await ensureDir(vaultAbsPath);
-
     const relPath = "NoNewline.md";
     const absPath = path.join(vaultAbsPath, relPath);
 
@@ -115,9 +115,6 @@ describe("applier", () => {
   });
 
   it("fails on precondition mismatch", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "notes-cli-applier-"));
-    const vaultAbsPath = path.join(root, "vault");
-    await ensureDir(vaultAbsPath);
     await fs.writeFile(path.join(vaultAbsPath, "Note.md"), "Hello\n", "utf8");
 
     const plan: Plan = {
