@@ -4,7 +4,8 @@ import path from "node:path";
 import type { Command } from "commander";
 
 import { loadConfig } from "../../core/config.js";
-import { ensureNotesDir, toPosixPath, writeJsonFile } from "../../core/fsutil.js";
+import { ensureNotesDir, writeJsonFile } from "../../core/fsutil.js";
+import { toPosixPath } from "../../core/paths.js";
 import { scanVault } from "../../core/scanner.js";
 
 export type ScanResult = { vaultAbsPath: string; notesCount: number; indexPath: string };

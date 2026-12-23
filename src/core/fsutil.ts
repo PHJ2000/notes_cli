@@ -3,12 +3,9 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
+import { toPosixPath } from "./paths.js";
 import { stableJsonStringify } from "../shared/stable.js";
 import type { Eol, NoteMeta } from "../shared/types.js";
-
-export function toPosixPath(p: string): string {
-  return p.replaceAll("\\", "/");
-}
 
 export function sha256Hex(bytes: Buffer): string {
   return crypto.createHash("sha256").update(bytes).digest("hex");

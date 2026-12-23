@@ -1,5 +1,6 @@
+import { assetDirectory, toPosixPath } from "../paths.js";
 import type { AttachmentRef, Link, NotesConfig } from "../../shared/types.js";
-import { isInsideMergedSpans, normalizePosixPath, type StringSpan } from "./spans.js";
+import { isInsideMergedSpans, type StringSpan } from "./spans.js";
 
 // Keep the original string range for tag exclusion. The parser converts it
 // once to a UTF-8 byte span when publishing a Link.
@@ -192,12 +193,12 @@ function isExternalUrl(value: string): boolean {
 }
 
 export function extractAttachments(links: Link[], config: NotesConfig): AttachmentRef[] {
-  const assetsDir = config.assets.assets_dir.replaceAll("\\", "/").replaceAll(/\/+$/g, "");
+  const assetsDir = assetDirectory(config.assets.assets_dir);
   const out: AttachmentRef[] = [];
   for (const link of links) {
     if (link.resolved?.status === "external") continue;
     if (link.type === "image") {
-      const p = normalizePosixPath(
+      const p = toPosixPath(
         link.targetRaw
           .trim()
           .replace(/^<([^>]+)>.*$/, "$1")
@@ -210,7 +211,7 @@ export function extractAttachments(links: Link[], config: NotesConfig): Attachme
       continue;
     }
     if (link.type === "wiki" && link.embed) {
-      const target = normalizePosixPath(link.targetRaw.trim());
+      const target = toPosixPath(link.targetRaw.trim());
       if (!target) continue;
       const isAsset =
         target.startsWith(`${assetsDir}/`) || /\.(png|jpg|jpeg|gif|webp|svg|pdf)$/i.test(target);

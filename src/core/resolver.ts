@@ -2,7 +2,7 @@ import path from "node:path";
 
 import type { Link, NotesConfig, ParsedNote, ResolveCandidate, ResolveResult } from "../shared/types.js";
 import { compareString } from "../shared/stable.js";
-import { toPosixPath } from "./fsutil.js";
+import { toPosixPath } from "./paths.js";
 
 export function slugifyObsidianHeading(text: string): string {
   return text
@@ -63,7 +63,7 @@ export function resolveAllLinks(notes: ParsedNote[], config: NotesConfig): Parse
   }
 
   for (const map of [byPath, byStem, byTitle, byAlias]) {
-    for (const [k, v] of map.entries()) v.sort((a, b) => compareString(a.meta.path, b.meta.path));
+    for (const matches of map.values()) matches.sort((a, b) => compareString(a.meta.path, b.meta.path));
   }
 
   return notes.map((note) => {
@@ -218,7 +218,7 @@ function resolveMarkdown(
   let file = index < 0 ? raw : raw.slice(0, index);
   let hash = index < 0 ? "" : raw.slice(index + 1);
   try {
-    file = decodeURIComponent(file.split("?")[0]!).replaceAll("\\", "/");
+    file = toPosixPath(decodeURIComponent(file.split("?")[0]!));
     hash = decodeURIComponent(hash);
   } catch {
     return link;

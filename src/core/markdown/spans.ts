@@ -1,9 +1,5 @@
 export type StringSpan = { start: number; end: number }; // UTF-16 indices
 
-export function normalizePosixPath(p: string): string {
-  return p.replaceAll("\\", "/");
-}
-
 export function mergeSpans(spans: StringSpan[]): StringSpan[] {
   const sorted = [...spans].sort((a, b) => a.start - b.start || a.end - b.end);
   const out: StringSpan[] = [];

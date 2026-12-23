@@ -20,11 +20,47 @@ function metaFor(path: string, contentBytes: Buffer): NoteMeta {
     mtimeMs: 0,
     size: contentBytes.length,
     encoding: "utf8",
-    eol: "LF",
-    hasFinalNewline: true,
+    eol: contentBytes.includes("\r\n") ? "CRLF" : "LF",
+    hasFinalNewline: contentBytes.at(-1) === 10,
     contentHash: "hash",
   };
 }
+
+describe("frontmatter byte positions", () => {
+  function parse(text: string) {
+    const contentBytes = Buffer.from(text);
+    return parseNote({ config: CONFIG, meta: metaFor("폴더\\문서.md", contentBytes), contentBytes, text });
+  }
+
+  it.each([
+    ["---\n---\n# 본문", "", 4, 4],
+    ["---\r\n---  \r\n# 본문", "", 5, 5],
+    ["---\ntitle: 한글\n---  \n# 본문", "title: 한글\n", 4, 18],
+    ["---\r\ntitle: 한글\r\n---\r\n# 본문", "title: 한글\r\n", 5, 20],
+    ["---\ntitle: 🌿\n---", "title: 🌿\n", 4, 16],
+  ] as const)("reads the exact UTF-8 range of %j", (text, raw, start, end) => {
+    const { frontmatter, headings } = parse(text);
+    expect(frontmatter).toMatchObject({ exists: true, rawText: raw, rawSpan: { start, end } });
+    expect(frontmatter.invalid).not.toBe(true);
+    expect(Buffer.from(text).subarray(start, end).toString()).toBe(raw);
+    expect(headings.map((h) => h.text)).toEqual(text.includes("본문") ? ["본문"] : []);
+  });
+
+  it("preserves invalid YAML bounds and never treats an unclosed header as body", () => {
+    const malformed = parse("---\ntags: [\n---\n# 본문");
+    expect(malformed.frontmatter).toMatchObject({ invalid: true, rawSpan: { start: 4, end: 12 } });
+    expect(malformed.headings[0]?.text).toBe("본문");
+    const unclosed = parse("---\ntitle: 잘못된 문서\n# 내부");
+    expect(unclosed.frontmatter).toEqual({ exists: true, invalid: true });
+    expect(unclosed.headings).toEqual([]);
+  });
+
+  it("uses the normalized basename for a note without a header or heading", () => {
+    const plain = parse("내용만 있습니다.");
+    expect(plain.frontmatter.exists).toBe(false);
+    expect(plain.title).toBe("문서");
+  });
+});
 
 describe("parser", () => {
   it("extracts frontmatter, headings, links, tags (with protected spans)", () => {

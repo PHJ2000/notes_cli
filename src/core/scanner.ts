@@ -2,6 +2,7 @@ import path from "node:path";
 import picomatch from "picomatch";
 import type { IndexFile, NotesConfig, ParsedNote, RunInfo } from "../shared/types.js";
 import { readTextFileWithMeta } from "./fsutil.js";
+import { toPosixPath } from "./paths.js";
 import { parseNote } from "./parser.js";
 import { resolveAllLinks } from "./resolver.js";
 import { under, walk, regular, safeRelative } from "./vault.js";
@@ -50,7 +51,7 @@ async function resolveAttachments(root: string, notes: ParsedNote[], assets: str
       } catch {
         /* literal percent */
       }
-      target = target.replaceAll("\\", "/");
+      target = toPosixPath(target);
       if (/^(?:\/|[a-zA-Z]:)/.test(target)) continue;
       const within = path.posix.join(path.posix.dirname(note.meta.path), target);
       const tries = [within, target];

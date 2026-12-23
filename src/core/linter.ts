@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { Issue, IssuesFile, NotesConfig, ParsedNote, RunInfo } from "../shared/types.js";
 import { compareString } from "../shared/stable.js";
-import { toPosixPath } from "./fsutil.js";
+import { assetDirectory, toPosixPath } from "./paths.js";
 import { walk } from "./vault.js";
 import { frontmatterRules } from "./rules/frontmatter.js";
 
@@ -23,7 +23,7 @@ export async function lintVault(
     const fm = frontmatterRules(note, config);
     issues.push(...fm);
     if (!fm.some((i) => i.severity === "error")) {
-      issues.push(...lintInlineTags(note, config));
+      issues.push(...lintInlineTags(note));
       issues.push(...lintWikiLinkNormalization(note));
     }
     issues.push(...lintWikiLinkResolution(note));
@@ -57,7 +57,7 @@ export async function lintVault(
   return { run, summary, issues };
 }
 
-function lintInlineTags(note: ParsedNote, config: NotesConfig): Issue[] {
+function lintInlineTags(note: ParsedNote): Issue[] {
   const issues: Issue[] = [];
   for (const t of note.inlineTags) {
     if (t.normalized.length === 0) continue;
@@ -179,7 +179,7 @@ async function lintUnreferencedAssets(
   notes: ParsedNote[],
   config: NotesConfig,
 ): Promise<Issue[]> {
-  const assetsDir = config.assets.assets_dir.replaceAll("\\", "/").replaceAll(/\/+$/g, "");
+  const assetsDir = assetDirectory(config.assets.assets_dir);
   const referenced = new Set<string>();
   for (const note of notes) for (const att of note.attachments) referenced.add(att.path);
 
@@ -189,7 +189,7 @@ async function lintUnreferencedAssets(
     (rel) => !(rel === assetsDir || rel.startsWith(assetsDir + "/") || assetsDir.startsWith(rel + "/")),
   );
   const issues: Issue[] = [];
-  for (const rel of assets.map((p) => toPosixPath(p)).sort(compareString)) {
+  for (const rel of assets.map(toPosixPath).sort(compareString)) {
     if (referenced.has(rel)) continue;
     issues.push({
       ruleId: "AST-001",

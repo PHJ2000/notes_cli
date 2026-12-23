@@ -3,6 +3,7 @@ import path from "node:path";
 
 import toml from "toml";
 
+import { isRecord } from "../shared/record.js";
 import type { NotesConfig } from "../shared/types.js";
 
 const DEFAULT_CONFIG: NotesConfig = {
@@ -26,10 +27,6 @@ const DEFAULT_CONFIG: NotesConfig = {
     assets_dir: "Assets",
   },
 };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
 
 function readStringArray(value: unknown, fallback: string[]): string[] {
   if (!Array.isArray(value)) return fallback;

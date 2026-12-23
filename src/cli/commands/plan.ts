@@ -1,7 +1,8 @@
 import path from "node:path";
 import type { Command } from "commander";
 import { analyze } from "../../core/analysis.js";
-import { ensureNotesDir, toPosixPath, writeJsonFile } from "../../core/fsutil.js";
+import { ensureNotesDir, writeJsonFile } from "../../core/fsutil.js";
+import { toPosixPath } from "../../core/paths.js";
 import { locked } from "../../core/transaction.js";
 import { output } from "../output.js";
 

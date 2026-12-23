@@ -6,7 +6,7 @@ import { subset, prepare } from "../../core/applier.js";
 import { copyOriginals, inspectRestore } from "../../core/recovery.js";
 import { locked, applyChanges, history, restore } from "../../core/transaction.js";
 import { stableJsonStringify } from "../../shared/stable.js";
-import { toPosixPath } from "../../core/fsutil.js";
+import { toPosixPath } from "../../core/paths.js";
 import { output } from "../output.js";
 
 type Choices = { dryRun?: boolean; file?: string[]; selection?: string };

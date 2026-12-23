@@ -4,7 +4,8 @@ import { analyze } from "../../core/analysis.js";
 import { snapshot } from "../../report/data.js";
 import { render } from "../../report/page.js";
 import { atomic, writeNew, MAX_REPORT } from "../../core/vault.js";
-import { toPosixPath, ensureNotesDir } from "../../core/fsutil.js";
+import { ensureNotesDir } from "../../core/fsutil.js";
+import { toPosixPath } from "../../core/paths.js";
 import { output } from "../output.js";
 export async function review(root: string, label: string, outputFile?: string) {
   const a = await analyze(root, label);

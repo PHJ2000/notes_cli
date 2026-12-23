@@ -8,7 +8,6 @@ import { describe, expect, it } from "vitest";
 import type { Plan } from "../src/shared/types.js";
 import { applyPlan } from "../src/core/applier.js";
 import { ensureDir, stripUtf8Bom } from "../src/core/fsutil.js";
-import { findFrontmatterBounds } from "../src/core/span.js";
 
 function sha256Hex(bytes: Buffer): string {
   return crypto.createHash("sha256").update(bytes).digest("hex");
@@ -36,8 +35,8 @@ describe("applier", () => {
 
     const { content: contentBytes } = stripUtf8Bom(originalBytes);
     const hash = sha256Hex(contentBytes);
-    const bounds = findFrontmatterBounds(contentBytes, "CRLF");
-    expect(bounds).toBeTruthy();
+    // The closing delimiter starts at byte 18 after stripping the BOM.
+    expect(contentBytes.subarray(18, 21).toString()).toBe("---");
 
     const insertion = `tags:\r\n  - machine-learning\r\n`;
     const plan: Plan = {
@@ -52,7 +51,7 @@ describe("applier", () => {
           precondition: { contentHash: hash },
           patches: [
             {
-              span: { start: bounds!.closingDelimiterStart, end: bounds!.closingDelimiterStart },
+              span: { start: 18, end: 18 },
               replacement: insertion,
             },
           ],

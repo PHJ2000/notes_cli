@@ -1,13 +1,11 @@
 import path from "node:path";
+import { isRecord } from "../../shared/record.js";
+import { toPosixPath } from "../paths.js";
 import type { FrontmatterInfo, Heading } from "../../shared/types.js";
 import { yamlMap } from "../yaml.js";
 import { slugifyObsidianHeading } from "../resolver.js";
 import { byteSpanFromStringSpan } from "../utf8.js";
-import { findLineEnd, isInsideMergedSpans, normalizePosixPath, type StringSpan } from "./spans.js";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
+import { findLineEnd, isInsideMergedSpans, type StringSpan } from "./spans.js";
 
 export function computeTitle(notePath: string, frontmatterData: unknown, headings: Heading[]): string {
   if (
@@ -19,7 +17,8 @@ export function computeTitle(notePath: string, frontmatterData: unknown, heading
   }
   const h1 = headings.find((h) => h.level === 1);
   if (h1) return h1.text;
-  return path.posix.basename(normalizePosixPath(notePath), path.posix.extname(normalizePosixPath(notePath)));
+  const normalized = toPosixPath(notePath);
+  return path.posix.basename(normalized, path.posix.extname(normalized));
 }
 
 export function parseFrontmatter(
