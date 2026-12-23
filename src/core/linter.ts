@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { Issue, IssuesFile, NotesConfig, ParsedNote, RunInfo, Span } from "../shared/types.js";
 import { compareString } from "../shared/stable.js";
+import { noteLinkResolution } from "./resolver.js";
 import { assetDirectory, toPosixPath } from "./paths.js";
 import { walk } from "./vault.js";
 import { frontmatterRules } from "./rules/frontmatter.js";
@@ -107,8 +108,7 @@ function lintWikiLinkNormalization(note: ParsedNote): Issue[] {
 function lintWikiLinkResolution(note: ParsedNote): Issue[] {
   const issues: Issue[] = [];
   for (const link of note.links) {
-    if (link.type !== "wiki" && link.type !== "md") continue;
-    const resolved = link.resolved;
+    const resolved = noteLinkResolution(link);
     if (!resolved) continue;
     if (resolved.status === "broken") {
       issues.push({

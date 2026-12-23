@@ -1,5 +1,6 @@
 import type { GraphIndex, NotesConfig, ParsedNote, RunInfo, TagsIndex } from "../shared/types.js";
 import { compareString } from "../shared/stable.js";
+import { noteLinkResolution } from "./resolver.js";
 import { extractFrontmatterTagStrings, normalizeTag } from "./tags.js";
 
 export function buildGraphIndex(rootForOutput: string, notes: ParsedNote[]): GraphIndex {
@@ -15,8 +16,7 @@ export function buildGraphIndex(rootForOutput: string, notes: ParsedNote[]): Gra
 
   for (const note of notes) {
     for (const link of note.links) {
-      if (link.type !== "wiki" && link.type !== "md") continue;
-      const resolved = link.resolved;
+      const resolved = noteLinkResolution(link);
       if (!resolved) continue;
       if (resolved.status === "ok") {
         const type = link.embed ? "embed" : link.type;

@@ -41,6 +41,20 @@ it("separates embedded files from notes and reports missing references once", as
   expect(notes[0].attachments.map((a) => a.exists)).toEqual([true, false]);
   expect(issues.map((i) => i.ruleId)).toEqual(["AST-001", "LNK-010"]);
 });
+it("색인과 진단에서 위키와 마크다운 노트 링크를 같은 기준으로 선별한다", async () => {
+  const root = await make({
+    "시작.md": "[[산]] [길](없음.md) ![[사진.jpg]] [웹](https://example.org) ![[기록]]",
+    "기록.md": "# 달\n",
+    "북/산.md": "# 정상\n",
+    "남/산.md": "# 능선\n",
+  });
+  const { notes, issues } = await inspect(root);
+  const graph = buildGraphIndex("demo", notes);
+  expect(graph.edges).toEqual([{ from: "시작.md", to: "기록.md", type: "embed" }]);
+  expect(graph.broken.map((item) => item.raw)).toEqual(["[길](없음.md)"]);
+  expect(graph.ambiguous.map((item) => item.raw)).toEqual(["[[산]]"]);
+  expect(issues.map((issue) => issue.ruleId)).toEqual(["AST-001", "LNK-010", "LNK-040"]);
+});
 it("decodes local Markdown paths, note-relative assets and self anchor links", async () => {
   const root = await make({
     "가/한 글.md": "# 첫 장\n[[#첫 장]]\n[첫 장](#첫%20장)\n![](../Assets/p.jpg)",

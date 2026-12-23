@@ -53,6 +53,10 @@ function indexNote(lookup: NoteLookup, key: string, note: ParsedNote): void {
   else lookup.set(key, [note]);
 }
 
+export function noteLinkResolution(link: Link): ResolveResult | undefined {
+  return link.type === "wiki" || link.type === "md" ? link.resolved : undefined;
+}
+
 export function resolveAllLinks(notes: ParsedNote[], config: NotesConfig): ParsedNote[] {
   const byPath = new Map<string, ParsedNote[]>();
   const byStem = new Map<string, ParsedNote[]>();
