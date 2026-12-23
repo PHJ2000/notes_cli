@@ -1,5 +1,6 @@
 import type { Operation, Plan, ApplyResult } from "../shared/types.js";
-import { compareString, stableJsonStringify } from "../shared/stable.js";
+import { assemblePlan } from "./planner.js";
+import { compareString } from "../shared/stable.js";
 import { sha256Hex, stripUtf8Bom } from "./fsutil.js";
 import { applyPatchesToBytes } from "./span.js";
 import { applyChanges, locked, source, type Change } from "./transaction.js";
@@ -15,19 +16,7 @@ export function subset(plan: Plan, selection?: string[]): Plan {
   if (new Set(operations.map((op) => op.filePath)).size !== paths.size)
     throw Error("계획에 없는 파일이 선택되었습니다.");
   if (operations.length === plan.operations.length) return plan;
-  const riskCounts: Record<string, number> = {};
-  let totalPatches = 0;
-  for (const op of operations) {
-    totalPatches += op.patches.length;
-    riskCounts[op.risk] = (riskCounts[op.risk] ?? 0) + 1;
-  }
-  const piece = {
-    profile: plan.profile,
-    root: plan.root,
-    operations,
-    summary: { totalPatches, filesToEdit: paths.size, riskCounts },
-  };
-  return { ...piece, planId: sha256Hex(Buffer.from(stableJsonStringify(piece, 0))) };
+  return assemblePlan(plan.root, operations);
 }
 
 export async function prepare(root: string, plan: Plan) {

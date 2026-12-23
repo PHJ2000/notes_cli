@@ -1,3 +1,4 @@
+import { linkMenus, type LinkMenu } from "../core/linkChoices.js";
 import type { Analysis } from "../core/analysis.js";
 import { stripUtf8Bom, sha256Hex } from "../core/fsutil.js";
 import { source } from "../core/transaction.js";
@@ -12,6 +13,7 @@ export type Finding = {
   info: string;
   line: number | null;
   candidates: string[];
+  menu?: LinkMenu;
   repair: boolean;
   before: string;
   after: string;
@@ -110,6 +112,11 @@ export async function snapshot(root: string, name: string, a: Analysis): Promise
       ...new Set([...card.tags, ...n.inlineTags.map((t) => sample(t.normalized)).filter(Boolean)]),
     ].sort();
   }
+  const byStart = new Map<string, Map<number, LinkMenu>>();
+  for (const { note, link, id, sequence, options } of linkMenus(root, a.index.notes).values()) {
+    if (!byStart.has(note.id)) byStart.set(note.id, new Map());
+    byStart.get(note.id)!.set(link.span.start, { id, sequence, options });
+  }
   const meta = new Map(a.index.notes.map((n) => [n.id, n.meta.contentHash]));
   const items: Finding[] = [];
   const issues = new Map<string, Issue[]>();
@@ -138,6 +145,7 @@ export async function snapshot(root: string, name: string, a: Analysis): Promise
         info: sample(info),
         line: span ? position(span.start, breaks) : null,
         candidates,
+        menu: issue.ruleId === "LNK-040" && span ? byStart.get(file)?.get(span.start) : undefined,
         repair: !!op,
         before: span ? sample(content.subarray(span.start, span.end).toString()) : "",
         after: op ? sample(op.patches.map((p) => p.replacement).join("\n")) : "",
@@ -145,7 +153,8 @@ export async function snapshot(root: string, name: string, a: Analysis): Promise
     }
   }
   items.sort(
-    (a, b) => Number(b.level === "error") - Number(a.level === "error") || Number(a.repair) - Number(b.repair),
+    (a, b) =>
+      Number(b.level === "error") - Number(a.level === "error") || Number(a.repair) - Number(b.repair),
   );
   return {
     name,

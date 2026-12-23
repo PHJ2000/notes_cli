@@ -1,5 +1,6 @@
 import type { Snapshot } from "./data.js";
 import { createReportIndex, reportCsv } from "./model.js";
+import { createLinkPicker } from "./linkPicker.js";
 import { boot } from "./client.js";
 import { css } from "./style.js";
 export function render(data: Snapshot) {
@@ -7,7 +8,8 @@ export function render(data: Snapshot) {
     .replaceAll("<", "\\u003c")
     .replaceAll(">", "\\u003e")
     .replaceAll("&", "\\u0026");
-  const escape = (str: string) => str.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  const escape = (str: string) =>
+    str.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   const colors = ["#b94143", "#c2842f", "#7258ce"];
   const errors = data.items.filter((i) => i.level === "error").length;
   const manual = data.items.filter((i) => !i.repair).length;
@@ -25,7 +27,7 @@ export function render(data: Snapshot) {
  <main class="wrap">
  <div class="intro"><div><div class="eyebrow">검토 보고서</div><h1>${escape(data.name)}</h1>
  <p>노트 <b>${data.notes.length}</b>개 · 연결 <b>${data.edges}</b>개 · 수정 가능한 파일 <b>${data.edits}</b>개</p></div>
- <button id="csv">목록 CSV ↓</button></div>
+ <div class="actions"><button id="routes" hidden>링크 선택 0</button><button id="csv">목록 CSV ↓</button></div></div>
  <div class="metrics">
  <div class="metric main"><span>전체 점검 항목</span><strong>${data.items.length}</strong>
  <div class="stack" aria-hidden="true">${[errors, manual - errors, data.items.length - manual].map((n, i) => `<i style="flex:${n};background:${colors[i]}"></i>`).join("")}</div></div>
@@ -45,5 +47,5 @@ export function render(data: Snapshot) {
  </main>
  <dialog aria-labelledby="heading"><div class="modal-top"><h2 id="heading">수정 목록</h2><button id="close">닫기</button></div><div id="body"></div></dialog>
  <script type="application/json" id="data">${json}</script>
- <script>(${boot.toString()})(${createReportIndex.toString()}, ${reportCsv.toString()})</script></body></html>`;
+ <script>(${boot.toString()})(${createReportIndex.toString()}, ${reportCsv.toString()}, ${createLinkPicker.toString()})</script></body></html>`;
 }

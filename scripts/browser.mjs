@@ -24,6 +24,7 @@ function run(...cmd) {
   );
 }
 const errors = [];
+let chosenLinks;
 async function download(p, id) {
   const [dl] = await Promise.all([p.waitForEvent("download"), p.locator("#" + id).click()]);
   return readFile(await dl.path(), "utf8");
@@ -55,6 +56,33 @@ async function shots(width) {
     await p.locator("#prev").click();
     await p.locator("[data-goto=error]").click();
     assert.equal(await p.locator(".row").count(), 5);
+    await p.locator("#routes").click();
+    await p.locator("#showLinks").click();
+    assert.equal(await p.locator(".row").count(), 2);
+    await p.locator(".row").filter({ hasText: "Intro.md" }).first().click();
+    const opt = p.locator("[data-destination]").filter({ hasText: "Guides/Intro.md" });
+    await opt.click();
+    assert.match(await p.locator(".destinations .new").innerText(), /\.\/Guides\/Intro\.md/);
+    await check();
+    await opt.click();
+    assert.equal(await p.locator(".destinations .new").count(), 0);
+    await opt.click();
+    await p.locator(".row").filter({ hasText: "Embeds.md" }).click();
+    await opt.click();
+    await p.locator("[data-routes]").click();
+    assert.equal(await p.locator("[data-forget]").count(), 2);
+    await p.locator("[data-forget]").last().click();
+    await check();
+    const links = await download(p, "saveLinks");
+    const parsed = JSON.parse(links);
+    assert.equal(parsed.format, "maedeup-links/1");
+    assert.equal(parsed.links.length, 1);
+    assert.equal(parsed.links[0].target, "Guides/Intro.md");
+    assert.equal(parsed.links[0].file, "Intro.md");
+    assert.ok(!links.includes(work) && !links.includes("[["));
+    if (chosenLinks) assert.equal(links, chosenLinks);
+    chosenLinks = links;
+    await p.locator("#close").click();
     await p.locator("[data-goto=repair]").click();
     assert.match(await p.locator(".delta pre.new").first().textContent(), /\[\[Concepts\/Vector_DB/);
     await p.locator("[data-choose]").first().click();
@@ -141,6 +169,19 @@ try {
   const restore = run("restore", apply.planId, "--write");
   assert.equal(restore.count, 1);
   assert.deepEqual(await readFile(path), before);
+  const list = join(work, "maedeup-links.json");
+  const intro = join(vault, "Intro.md");
+  const original = await readFile(intro, "utf8");
+  await writeFile(list, chosenLinks);
+  const linkPreview = run("relink", "--selection", list);
+  assert.equal(linkPreview.preview, true);
+  assert.equal(await readFile(intro, "utf8"), original);
+  const result = run("relink", "--selection", list, "--write");
+  assert.equal(result.planId, linkPreview.planId);
+  assert.equal(await readFile(intro, "utf8"), original.replace("[[Intro]]", "[[./Guides/Intro.md]]"));
+  assert.equal(run("restore", result.planId, "--write").count, 1);
+  assert.equal(await readFile(intro, "utf8"), original);
+  console.log(engine, "selected link → preview → write → restore verified");
   assert.deepEqual(errors, []);
   console.log(engine, "report → selection → dry-run → apply → inspect → original copy → restore verified");
 } finally {

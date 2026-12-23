@@ -1,8 +1,13 @@
+import type { createLinkPicker } from "./linkPicker.js";
 import type { Snapshot, Finding, Card } from "./data.js";
 
 import type { Row, View, createReportIndex, reportCsv as formatReportCsv } from "./model.js";
 // Embedded as a plain script. Keep DOM access and escaping at this boundary.
-export function boot(createIndex: typeof createReportIndex, reportCsv: typeof formatReportCsv) {
+export function boot(
+  createIndex: typeof createReportIndex,
+  reportCsv: typeof formatReportCsv,
+  createPicker: typeof createLinkPicker,
+) {
   const get = (id: string) => document.getElementById(id)!;
   const input = get("query") as HTMLInputElement;
   const kind = get("kind") as HTMLSelectElement;
@@ -10,10 +15,15 @@ export function boot(createIndex: typeof createReportIndex, reportCsv: typeof fo
   const dialog = document.querySelector("dialog")!;
   const data: Snapshot = JSON.parse(get("data").textContent!);
   const escape = (s: string) =>
-    s.replace(/[<>"&']/g, (c) => ({ '"': "&quot;", "'": "&#39;", "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+    s.replace(
+      /[<>"&']/g,
+      (c) => ({ '"': "&quot;", "'": "&#39;", "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!,
+    );
   const labels: Record<string, string> = { TAG: "태그", FM: "머리말", LNK: "링크", NAM: "이름", AST: "첨부" };
   const { notes, allTags, repairs, problems, tags, folders, filtered } = createIndex(data);
   const chosen = new Set<string>();
+  const hasLinks = data.items.some((item) => item.menu);
+  get("routes").hidden = !hasLinks;
   const per = 12;
   let focusPath = "";
   let view: View = "issues",
@@ -26,6 +36,7 @@ export function boot(createIndex: typeof createReportIndex, reportCsv: typeof fo
       error: "오류",
       repair: "수정 후보",
       manual: "직접 확인",
+      ...(hasLinks ? { link: "목적지 선택 가능" } : {}),
       chosen: "선택한 파일",
     },
     notes: {
@@ -66,6 +77,8 @@ export function boot(createIndex: typeof createReportIndex, reportCsv: typeof fo
         : '<span class="badge review">직접 확인</span>';
   const nav = (attr: string, value: string, label: string) =>
     `<button data-${attr}="${escape(value)}">${escape(label)}</button>`;
+  const linkPicker = createPicker(escape, nav);
+  const { routes, destinations } = linkPicker;
   function row(item: Row, i: number) {
     let left: string, right: string, head: string, tail: string;
     if ("tag" in item) {
@@ -84,12 +97,13 @@ export function boot(createIndex: typeof createReportIndex, reportCsv: typeof fo
         head = escape(item.label);
         if (item.line) tail += " · " + item.line + "행";
         right = item.rule;
+        if (item.menu && routes.has(item.menu.id)) head += '<strong class="chosen">✓ 목적지</strong>';
       } else {
         left = '<span class="icon">◎</span>';
         head = escape(item.title);
         right = "들어옴 " + item.from.length + " · 나감 " + item.to.length;
       }
-      if (checked) head += '<strong class="chosen">✓ 선택</strong>';
+      if (checked && (!("rule" in item) || item.repair)) head += '<strong class="chosen">✓ 선택</strong>';
     }
     return `<button class="row" data-pick="${i}" aria-pressed="${selected === item}">${left}<span class="summary"><b>${head}</b><span>${tail}</span></span><span class="hint">${right}</span></button>`;
   }
@@ -123,6 +137,7 @@ export function boot(createIndex: typeof createReportIndex, reportCsv: typeof fo
      <h3>위치${item.line ? " · " + item.line + "행" : ""}</h3>
      ${notes.has(item.path) ? pathLink(item.path) : "<p>" + escape(item.path) + "</p>"}
      ${compare(item)}
+     ${destinations(item)}
      ${item.candidates.length ? "<h3>확인할 노트</h3>" + related(item.candidates) : ""}
      ${batch}
      ${item.repair ? chooseButton(item.path) : '<p class="manual">이 항목은 자동으로 바꾸지 않습니다.</p>'}`;
@@ -162,7 +177,7 @@ export function boot(createIndex: typeof createReportIndex, reportCsv: typeof fo
     );
   }
   function render(target?: Row) {
-    visible = filtered({view, chosen, focusPath, query: input.value, type: kind.value, key: rule.value});
+    visible = filtered({ view, chosen, focusPath, query: input.value, type: kind.value, key: rule.value });
     if (target && visible.includes(target)) page = Math.floor(visible.indexOf(target) / per);
     page = Math.max(0, Math.min(page, Math.ceil(visible.length / per) - 1));
     const start = page * per;
@@ -183,6 +198,7 @@ export function boot(createIndex: typeof createReportIndex, reportCsv: typeof fo
       (visible.length ? " 중 " + (start + 1) + "–" + (start + rows.length) + " 표시" : "");
     get("bulk").hidden = matching().size === 0;
     get("bulk").textContent = "검색된 수정 파일 " + matching().size + "개 선택";
+    get("routes").textContent = `링크 선택 ${routes.size}건`;
     document.querySelector(".quantity")!.textContent = String(chosen.size);
     (get("csv") as HTMLButtonElement).disabled = !visible.length;
   }
@@ -210,11 +226,16 @@ export function boot(createIndex: typeof createReportIndex, reportCsv: typeof fo
   function csv() {
     download("maedeup-" + view + ".csv", "text/csv;charset=utf-8", reportCsv(view, visible, chosen));
   }
+  function reviewLinks() {
+    get("heading").textContent = "선택한 링크 · " + routes.size + "건";
+    get("body").innerHTML = linkPicker.summary();
+    if (!dialog.open) dialog.showModal();
+  }
   function basket(help = false) {
     get("heading").textContent = help ? "보고서 사용 안내" : "수정 목록 · " + chosen.size + "개 파일";
     get("body").innerHTML =
       (help
-        ? "<p>이 파일은 검사 시점의 결과입니다. 점검 항목에서 수정 전후를 보고 파일 단위로 선택하세요. 연결 지도와 태그에서도 노트를 찾아갈 수 있습니다. 링크 오류와 미사용 첨부는 직접 확인하세요.</p>"
+        ? "<p>이 파일은 검사 시점의 결과입니다. 점검 항목에서 수정 전후를 보고 파일 단위로 선택하세요. 연결 지도와 태그에서도 노트를 찾아갈 수 있습니다. 같은 이름의 위키 링크는 목적지 선택 가능 필터에서 하나씩 지정하고 링크 JSON을 따로 받으세요. 미사용 첨부는 직접 확인하세요.</p>"
         : `<p>선택한 파일에서 자동 수정이 가능한 항목만 모두 바꿉니다. 목록을 받아도 노트는 그대로입니다. 창을 닫으면 선택은 사라집니다.</p>
    <div class="picks">${
      [...chosen]
@@ -254,7 +275,9 @@ notes restore ID --vault VAULT</pre>
       get("found").scrollIntoView({ block: "start" });
     } else if (d.pick !== undefined) {
       render(visible[Number(d.pick)]);
-      document.querySelector<HTMLButtonElement>('[data-pick="' + d.pick + '"]')?.focus({ preventScroll: true });
+      document
+        .querySelector<HTMLButtonElement>('[data-pick="' + d.pick + '"]')
+        ?.focus({ preventScroll: true });
       reveal();
     } else if (d.tag) jump("tags", allTags.get(d.tag));
     else if (d.jump) jump("notes", notes.get(d.jump));
@@ -263,6 +286,23 @@ notes restore ID --vault VAULT</pre>
       focusPath = d.issues;
       render();
       get("found").scrollIntoView({ block: "start" });
+    } else if (d.destination !== undefined && selected && "rule" in selected && selected.menu) {
+      linkPicker.toggle(selected, Number(d.destination));
+      render(selected);
+      get("inspector")
+        .querySelector<HTMLButtonElement>('button[data-destination="' + Number(d.destination) + '"]')
+        ?.focus({ preventScroll: true });
+    } else if (b.id === "routes" || d.routes) reviewLinks();
+    else if (b.id === "showLinks") {
+      dialog.close();
+      change("issues", "link");
+      get("found").scrollIntoView({ block: "start" });
+    } else if (d.forget) {
+      routes.delete(d.forget);
+      render(selected);
+      reviewLinks();
+    } else if (b.id === "saveLinks" && routes.size) {
+      download("maedeup-links.json", "application/json", linkPicker.exportChoices());
     } else if (d.choose) {
       if (chosen.has(d.choose)) chosen.delete(d.choose);
       else chosen.add(d.choose);

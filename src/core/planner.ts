@@ -1,23 +1,28 @@
-import crypto from "node:crypto";
+import { sha256Hex } from "./fsutil.js";
 
 import type { Issue, IssuesFile, Operation, Patch, Plan, ParsedNote } from "../shared/types.js";
 import { compareString, stableJsonStringify } from "../shared/stable.js";
 import { validatePatches } from "./span.js";
 
-function sha256Hex(text: string): string {
-  return crypto.createHash("sha256").update(text).digest("hex");
+function digest(value: unknown): string {
+  return sha256Hex(Buffer.from(stableJsonStringify(value, 0)));
 }
 
-function issueRef(issue: Issue): string {
-  return sha256Hex(stableJsonStringify(issue, 0));
-}
-
-function opId(operation: Omit<Operation, "opId">): string {
-  return sha256Hex(stableJsonStringify(operation, 0));
-}
-
-function planId(plan: Omit<Plan, "planId">): string {
-  return sha256Hex(stableJsonStringify(plan, 0));
+export function editOperation(
+  note: ParsedNote,
+  patches: Patch[],
+  risk: Operation["risk"],
+  reason: Operation["reason"],
+): Operation {
+  const base: Omit<Operation, "opId"> = {
+    type: "edit_text",
+    filePath: note.meta.path,
+    precondition: { contentHash: note.meta.contentHash },
+    patches: [...patches].sort((a, b) => b.span.start - a.span.start || b.span.end - a.span.end),
+    risk,
+    reason,
+  };
+  return { ...base, opId: digest(base) };
 }
 
 function isPatchArray(value: unknown): value is Patch[] {
@@ -37,17 +42,12 @@ export function buildPlan(rootForOutput: string, notes: ParsedNote[], issuesFile
     const patches = patchesForIssue(issue);
     if (patches.length === 0) continue;
 
-    const precondition = { contentHash: note.meta.contentHash };
-    const base: Omit<Operation, "opId"> = {
-      type: "edit_text",
-      filePath: note.meta.path,
-      precondition,
-      patches: [...patches].sort((a, b) => b.span.start - a.span.start || b.span.end - a.span.end),
-      risk: issue.fix.risk,
-      reason: { ruleId: issue.ruleId, issueRef: issueRef(issue) },
-    };
-
-    candidateOps.push({ ...base, opId: opId(base) });
+    candidateOps.push(
+      editOperation(note, patches, issue.fix.risk, {
+        ruleId: issue.ruleId,
+        issueRef: digest(issue),
+      }),
+    );
   }
 
   candidateOps.sort((a, b) => compareString(a.filePath, b.filePath) || compareString(a.opId, b.opId));
@@ -72,6 +72,10 @@ export function buildPlan(rootForOutput: string, notes: ParsedNote[], issuesFile
     operations.push(...ops);
   }
 
+  return assemblePlan(rootForOutput, operations);
+}
+
+export function assemblePlan(rootForOutput: string, operations: Operation[]): Plan {
   const riskCounts: Record<string, number> = {};
   for (const op of operations) riskCounts[op.risk] = (riskCounts[op.risk] ?? 0) + 1;
   const filesToEdit = new Set(operations.map((o) => o.filePath)).size;
@@ -84,7 +88,7 @@ export function buildPlan(rootForOutput: string, notes: ParsedNote[], issuesFile
     summary: { filesToEdit, totalPatches, riskCounts },
   };
 
-  return { ...planWithoutId, planId: planId(planWithoutId) };
+  return { ...planWithoutId, planId: digest(planWithoutId) };
 }
 
 function patchesForIssue(issue: Issue): Patch[] {

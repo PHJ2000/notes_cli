@@ -88,6 +88,11 @@ nav button[aria-pressed=true]{color:var(--purple);border-color:var(--purple)}
 pre{font: .93rem/1.7 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-radius:6px;background:#f1f2f8}
 .delta pre{margin:7px 0 13px}.delta pre:last-child{margin-bottom:0}.delta .new{background:#e7f5ec;color:#11594c}
 details{margin-top:18px}summary{font-size:.93rem;color:var(--sub)}
+.destinations{padding:0 14px 16px;border:1px solid var(--line);border-radius:12px;margin-top:18px}
+.destinations button{display:block;margin:9px 0 0;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.destinations button[aria-pressed=true]{color:var(--purple);border-color:var(--purple);background:var(--tint)}
+#routes{color:var(--purple)}
+.picks>div>span{min-width:0}.picks>div>button{flex-shrink:0}
 .wide,.manual{width:100%;margin-top:19px}
 .remove{color:var(--purple)}
 .manual{padding-top:16px;border-top:1px solid var(--line);color:var(--sub);font-size:.91rem}

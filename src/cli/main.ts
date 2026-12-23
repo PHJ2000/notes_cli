@@ -7,6 +7,7 @@ import { registerInitCommand } from "./commands/init.js";
 import { registerLintCommand } from "./commands/lint.js";
 import { registerPlanCommand } from "./commands/plan.js";
 import { registerScanCommand } from "./commands/scan.js";
+import { registerRelinkCommand } from "./commands/relink.js";
 import { registerReviewCommand } from "./commands/review.js";
 import { printable } from "./output.js";
 
@@ -24,6 +25,7 @@ export function buildProgram() {
       "\n처음에는 notes review --vault <보관함> --out check.html 로 확인하세요.\n수정은 plan → apply --dry-run → apply 순서로 진행합니다.",
     );
   registerReviewCommand(program);
+  registerRelinkCommand(program);
   registerInitCommand(program);
   registerScanCommand(program);
   registerLintCommand(program);

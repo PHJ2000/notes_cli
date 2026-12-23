@@ -20,7 +20,7 @@ function normalizeKey(value: string): string {
   return value.trim().normalize("NFC").toLowerCase();
 }
 
-function normalizePathKey(value: string): string {
+export function normalizePathKey(value: string): string {
   const p = toPosixPath(value).replaceAll(/^\.\//g, "").trim();
   return p.replace(/\.md$/i, "").normalize("NFC").toLowerCase();
 }

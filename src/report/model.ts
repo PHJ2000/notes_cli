@@ -56,6 +56,7 @@ export function createReportIndex(data: Snapshot) {
         item.after,
         item.info,
         item.rule,
+        ...item.candidates,
         note?.title ?? "",
         ...(note?.tags ?? []),
       ];
@@ -78,6 +79,7 @@ export function createReportIndex(data: Snapshot) {
         if (focusPath && item.path !== focusPath) return false;
         if (key !== "all" && !item.rule.startsWith(key + "-")) return false;
         if (type === "repair" && !item.repair) return false;
+        if (type === "link" && !item.menu) return false;
         if (type === "manual" && item.repair) return false;
         if (type === "error" && item.level !== "error") return false;
       } else {
