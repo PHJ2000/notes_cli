@@ -1,4 +1,5 @@
 import { linkMenus, type LinkMenu } from "../core/linkChoices.js";
+import { connections } from "../core/connections.js";
 import type { Analysis } from "../core/analysis.js";
 import { stripUtf8Bom, sha256Hex } from "../core/fsutil.js";
 import { source } from "../core/transaction.js";
@@ -85,26 +86,14 @@ function sample(v: string) {
 }
 // The report contains selected fragments, not the entire vault or the root path.
 export async function snapshot(root: string, name: string, a: Analysis): Promise<Snapshot> {
+  const neighbours = connections(a.graph);
   const notes: Card[] = a.graph.nodes.map((n) => ({
     title: sample(n.title),
     path: n.path,
     tags: [],
-    from: [],
-    to: [],
+    ...neighbours.get(n.path)!,
   }));
   const byPath = new Map(notes.map((n) => [n.path, n]));
-  const links = new Map<string, Set<string>>();
-  const reverse = new Map<string, Set<string>>();
-  for (const { from, to } of a.graph.edges) {
-    if (!links.has(from)) links.set(from, new Set());
-    if (!reverse.has(to)) reverse.set(to, new Set());
-    links.get(from)!.add(to);
-    reverse.get(to)!.add(from);
-  }
-  for (const card of notes) {
-    card.from = [...(reverse.get(card.path) ?? [])];
-    card.to = [...(links.get(card.path) ?? [])];
-  }
   for (const tag of a.tags.tags) for (const p of tag.notes) byPath.get(p)?.tags.push(sample(tag.tag));
   for (const n of a.index.notes) {
     const card = byPath.get(n.id)!;

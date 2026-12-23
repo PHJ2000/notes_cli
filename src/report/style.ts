@@ -75,6 +75,15 @@ nav button[aria-pressed=true]{color:var(--purple);border-color:var(--purple)}
 #inspector:focus{outline:0}
 #inspector h2{margin:15px 0 7px}
 #inspector .explain{line-height:1.8}
+.trail,.trail-buttons{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.trail{margin:16px 0;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:13px}
+.trail.active{display:grid;gap:13px;background:#fbfaff;grid-template-columns:minmax(0,1fr)}
+.trail .origin{color:var(--sub);margin-bottom:5px}
+.trail ol{margin:0;padding-left:1.8em}
+.trail li+li{margin-top:7px}
+.trail li span{font-size:.82rem;color:var(--teal);margin-right:7px}
+.trail button{font-size:.91rem;padding:7px 10px;line-height:1.55;overflow-wrap:anywhere}
+.trail [aria-pressed=true]{color:var(--purple);background:var(--tint);border-color:var(--purple)}
 .links,.tags{display:flex;flex-wrap:wrap;gap:7px}
 .links{flex-direction:column;align-items:start}
 .links p,.empty{color:var(--sub)}

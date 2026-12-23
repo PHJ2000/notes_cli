@@ -1,5 +1,7 @@
 import type { Snapshot } from "./data.js";
 import { createReportIndex, reportCsv } from "./model.js";
+import { pathsFrom } from "../core/connections.js";
+import { createTrail } from "./trail.js";
 import { createLinkPicker } from "./linkPicker.js";
 import { boot } from "./client.js";
 import { scriptData, header } from "./shell.js";
@@ -36,5 +38,5 @@ export function render(data: Snapshot) {
  </main>
  <dialog aria-labelledby="heading"><div class="modal-top"><h2 id="heading">수정 목록</h2><button id="close">닫기</button></div><div id="body"></div></dialog>
  <script type="application/json" id="data">${json}</script>
- <script>(${boot.toString()})(${createReportIndex.toString()}, ${reportCsv.toString()}, ${createLinkPicker.toString()})</script></body></html>`;
+ <script>(${boot.toString()})(${createReportIndex.toString()}, ${reportCsv.toString()}, ${createLinkPicker.toString()}, ${createTrail.toString()}, ${pathsFrom.toString()})</script></body></html>`;
 }

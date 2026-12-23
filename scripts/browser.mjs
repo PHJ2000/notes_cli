@@ -123,6 +123,27 @@ async function shots(width, comparison) {
     await p.locator("[data-view=notes]").click();
     await p.locator("#inspector figure").waitFor();
     await check();
+    const selectNote = async (file) => {
+      await p.locator("#query").fill(file);
+      await p.locator(".row").filter({ hasText: file }).first().click();
+    };
+    await selectNote("Guides/Intro.md");
+    await p.locator("[data-trail=start]").click();
+    await selectNote("Concepts/Machine Learning.md");
+    const trail = p.locator(".trail");
+    assert.match(await trail.innerText(), /링크 2개/);
+    assert.equal(await trail.locator("ol li").count(), 3);
+    await check();
+    await p.locator("[data-trail=start]").click();
+    await selectNote("Guides/Intro.md");
+    assert.match(await trail.innerText(), /경로가 없어요/);
+    await p.locator("[data-trail=both]").click();
+    assert.match(await trail.innerText(), /역방향/);
+    await check();
+    await trail.locator("ol [data-jump]").last().click();
+    assert.match(await trail.innerText(), /링크 1개/);
+    await p.locator("[data-trail=clear]").click();
+    assert.equal(await trail.locator("ol").count(), 0);
     await p.locator("#query").fill("안전한 시험");
     assert.equal(await p.locator(".row").count(), 1);
     assert.match(await p.locator(".row").innerText(), /<img/);
@@ -152,6 +173,13 @@ try {
     '# 안전한 시험 </script><img alt="글자">\n\n기록 내용은 복제하지 않기\n',
   );
   const initial = await readdir(vault);
+  const start = "Guides/Intro.md";
+  const end = "Concepts/Machine Learning.md";
+  const route = [start, "Guides/Project Alpha.md", end];
+  assert.deepEqual(run("path", start, end).path, route);
+  assert.equal(run("path", end, start).hops, null);
+  assert.deepEqual(run("path", end, start, "--both-ways").path, route.toReversed());
+  assert.deepEqual(await readdir(vault), initial);
   const report = run("review", "--out", html);
   assert.deepEqual(await readdir(vault), initial);
   const text = await readFile(html, "utf8");

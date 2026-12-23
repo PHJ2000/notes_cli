@@ -5,6 +5,7 @@ import { registerApplyCommand } from "./commands/apply.js";
 import { registerIndexCommand } from "./commands/index.js";
 import { registerInitCommand } from "./commands/init.js";
 import { registerLintCommand } from "./commands/lint.js";
+import { registerPathCommand } from "./commands/path.js";
 import { registerPlanCommand } from "./commands/plan.js";
 import { registerScanCommand } from "./commands/scan.js";
 import { registerRelinkCommand } from "./commands/relink.js";
@@ -32,6 +33,7 @@ export function buildProgram() {
   registerPlanCommand(program);
   registerApplyCommand(program);
   registerIndexCommand(program);
+  registerPathCommand(program);
   return program;
 }
 export async function main(argv = process.argv) {

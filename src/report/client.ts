@@ -1,3 +1,5 @@
+import type { createTrail } from "./trail.js";
+import type { pathsFrom } from "../core/connections.js";
 import type { createLinkPicker } from "./linkPicker.js";
 import type { Snapshot, Finding, Card } from "./data.js";
 
@@ -7,6 +9,8 @@ export function boot(
   createIndex: typeof createReportIndex,
   reportCsv: typeof formatReportCsv,
   createPicker: typeof createLinkPicker,
+  makeTrail: typeof createTrail,
+  findPaths: typeof pathsFrom,
 ) {
   const get = (id: string) => document.getElementById(id)!;
   const input = get("query") as HTMLInputElement;
@@ -77,6 +81,7 @@ export function boot(
         : '<span class="badge review">직접 확인</span>';
   const nav = (attr: string, value: string, label: string) =>
     `<button data-${attr}="${escape(value)}">${escape(label)}</button>`;
+  const trail = makeTrail(notes, findPaths, nav, escape);
   const linkPicker = createPicker(escape, nav);
   const { routes, destinations } = linkPicker;
   function row(item: Row, i: number) {
@@ -144,6 +149,7 @@ export function boot(
     }
     const count = problems.get(item.path)?.length ?? 0;
     return `<p class="kicker">노트</p><h2>${escape(item.title)}</h2><p class="explain">${escape(item.path)}</p>
+   ${trail.render(item.path)}
    ${map(item)}
    <div class="tags">${item.tags.map((t) => nav("tag", t, "#" + t)).join("")}</div>
    ${count ? nav("issues", item.path, "관련 점검 항목 " + count + "개 보기") : ""}
@@ -235,7 +241,7 @@ export function boot(
     get("heading").textContent = help ? "보고서 사용 안내" : "수정 목록 · " + chosen.size + "개 파일";
     get("body").innerHTML =
       (help
-        ? "<p>이 파일은 검사 시점의 결과입니다. 점검 항목에서 수정 전후를 보고 파일 단위로 선택하세요. 연결 지도와 태그에서도 노트를 찾아갈 수 있습니다. 같은 이름의 위키 링크는 목적지 선택 가능 필터에서 하나씩 지정하고 링크 JSON을 따로 받으세요. 미사용 첨부는 직접 확인하세요.</p>"
+        ? "<p>이 파일은 검사 시점의 결과입니다. 점검 항목에서 수정 전후를 보고 파일 단위로 선택하세요. 연결 지도에서 ‘이 노트에서 출발’을 누르고 도착할 노트를 고르면 가장 짧은 경로를 볼 수 있습니다. 태그에서도 노트를 찾아갈 수 있습니다. 같은 이름의 위키 링크는 목적지 선택 가능 필터에서 하나씩 지정하고 링크 JSON을 따로 받으세요. 미사용 첨부는 직접 확인하세요.</p>"
         : `<p>선택한 파일에서 자동 수정이 가능한 항목만 모두 바꿉니다. 목록을 받아도 노트는 그대로입니다. 창을 닫으면 선택은 사라집니다.</p>
    <div class="picks">${
      [...chosen]
@@ -279,6 +285,11 @@ notes restore ID --vault VAULT</pre>
         .querySelector<HTMLButtonElement>('[data-pick="' + d.pick + '"]')
         ?.focus({ preventScroll: true });
       reveal();
+    } else if (d.trail && selected && "from" in selected) {
+      trail.act(d.trail, selected.path);
+      render(selected);
+      const buttons = get("inspector").querySelectorAll<HTMLButtonElement>("button[data-trail]");
+      (Array.from(buttons).find((button) => button.dataset.trail === d.trail) ?? buttons[0])?.focus();
     } else if (d.tag) jump("tags", allTags.get(d.tag));
     else if (d.jump) jump("notes", notes.get(d.jump));
     else if (d.issues) {
