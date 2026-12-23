@@ -126,7 +126,8 @@ node release/notes.mjs restore ID --vault './노트' --compare './원본보관/�
 | `plan` | `issues.json`과 `plan.json` 갱신 |
 | `apply` | 검증과 원본 백업 후 수정. `--dry-run`은 쓰기 생략 |
 | `history`, `restore` | 백업 확인 및 복원 |
-| `path` | 파일을 만들지 않고 두 노트 사이의 최단 연결 조회 |\n| `index` | `graph.json`과 머리말 기반 `tags.json` 갱신 |
+| `path` | 파일을 만들지 않고 두 노트 사이의 최단 연결 조회 |
+| `index` | `graph.json`과 머리말 기반 `tags.json` 갱신 |
 
 `--format json`은 명령 결과 요약을 표준 출력에 기록합니다. 오류가 발견된 검사도 검사를 마치면 종료 코드가 0입니다. 실행 실패는 0이 아닌 코드로 끝납니다. `review --format json`의 `errors`를 사용하면 검사 결과를 구분할 수 있습니다.
 
