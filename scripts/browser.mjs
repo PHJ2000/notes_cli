@@ -1,3 +1,4 @@
+import * as util from "node:util";
 import { strict as assert } from "node:assert";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -29,7 +30,8 @@ async function download(p, id) {
   const [dl] = await Promise.all([p.waitForEvent("download"), p.locator("#" + id).click()]);
   return readFile(await dl.path(), "utf8");
 }
-async function shots(width) {
+const widths = [320, 360, 390, 660, 760, 860, 1024, 1376, 1920];
+async function shots(width, comparison) {
   const context = await browser.newContext({ viewport: { width, height: 837 }, locale: "ko-KR" });
   const p = await context.newPage();
   p.setDefaultTimeout(5000);
@@ -49,6 +51,23 @@ async function shots(width) {
     }
   };
   try {
+    if (comparison) {
+      await p.goto(pathToFileURL(comparison).href);
+      await p.locator("details").first().waitFor();
+      await check();
+      assert.equal(await p.locator("summary bdi").textContent(), "Concepts/Machine Learning.md");
+      if (typeof util.diff === "function")
+        assert((await p.locator(".changed.live").allTextContents()).join("").includes("</script><img"));
+      await p.locator("#view").selectOption("original");
+      assert.equal(await p.locator("details").count(), 0);
+      await p.locator("#view").selectOption("edited");
+      await p.locator("#search").fill("machine learning");
+      assert.equal(await p.locator("details").count(), 1);
+      await p.locator("#search").fill("no-match-123");
+      assert.equal(await p.locator("details").count(), 0);
+      console.log(engine, width, "comparison ok");
+      return;
+    }
     await p.goto(pathToFileURL(html).href);
     await p.locator(".row").first().waitFor();
     await check();
@@ -138,7 +157,7 @@ try {
   const text = await readFile(html, "utf8");
   assert(!text.includes(work) && !text.includes("기록 내용은 복제하지 않기"));
   let value;
-  for (const width of [320, 360, 390, 660, 760, 860, 1024, 1376, 1920]) {
+  for (const width of widths) {
     const choice = await shots(width);
     if (value) assert.equal(value, choice);
     value = choice;
@@ -160,6 +179,19 @@ try {
   const inspection = run("restore", apply.planId, "--inspect");
   assert.equal(inspection.canRestore, true);
   assert.equal(inspection.pending, 1);
+  const applied = await readFile(path);
+  const comparison = join(work, "compare.html");
+  const edited = Buffer.concat([
+    applied,
+    Buffer.from('\n덧붙인 내용 </script><img src="https://example.invalid/probe">\n'),
+  ]);
+  await writeFile(path, edited);
+  const noteChanges = run("restore", apply.planId, "--compare", comparison, "--file", apply.files[0]);
+  assert.equal(noteChanges.edited, 1);
+  assert.equal(noteChanges.count, 1);
+  assert.deepEqual(await readFile(path), edited);
+  for (const width of widths) await shots(width, comparison);
+  await writeFile(path, applied);
   const previewCopy = run("restore", apply.planId, "--copy-to", work);
   assert.equal(previewCopy.directory, null);
   const copy = run("restore", apply.planId, "--copy-to", work, "--file", apply.files[0], "--write");
@@ -183,7 +215,10 @@ try {
   assert.equal(await readFile(intro, "utf8"), original);
   console.log(engine, "selected link → preview → write → restore verified");
   assert.deepEqual(errors, []);
-  console.log(engine, "report → selection → dry-run → apply → inspect → original copy → restore verified");
+  console.log(
+    engine,
+    "report → selection → dry-run → apply → inspect → edit → compare → original copy → restore verified",
+  );
 } finally {
   await browser.close();
   await rm(work, { recursive: true });

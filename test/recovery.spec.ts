@@ -1,3 +1,5 @@
+import { writeComparison } from "../src/report/recovery.js";
+import * as util from "node:util";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -151,4 +153,53 @@ it("남아 있는 쓰기 잠금은 점검만 하고 삭제하지 않는다", asy
   expect(result).toMatchObject({ writeLock: true, canRestore: false, canCopy: true });
   await expect(restore(root, id, true)).rejects.toThrow(/작업이 진행/);
   expect(await fs.readFile(lock, "utf8")).toBe("기존 쓰기 잠금");
+});
+
+it("비교 보고서는 선택한 차이만 안전하게 저장하고 노트와 내역을 그대로 둔다", async () => {
+  const out = path.join(parent, "확인.html");
+  const live = "\ufeff# 새벽\r\n\r\n</script><img src=x> 편집";
+  await fs.writeFile(file(one), live);
+  const receipt = await history(root);
+  const result = await writeComparison(root, id, out, [one]);
+  expect(result).toMatchObject({ count: 1, edited: 1, path: out });
+  expect(JSON.stringify(result)).not.toContain("편집");
+  const html = await fs.readFile(out, "utf8");
+  expect(html).not.toContain(two);
+  expect(html).not.toContain("새벽");
+  expect(html).not.toContain("<img");
+  if (typeof util.diff === "function") expect(html).toContain("\\u003cimg");
+  else expect(html).toContain("22.15");
+  if (process.platform !== "win32") expect((await fs.stat(out)).mode & 0o777).toBe(0o600);
+  expect(await fs.readFile(file(one), "utf8")).toBe(live);
+  expect(await history(root)).toEqual(receipt);
+  await expect(writeComparison(root, id, out)).rejects.toMatchObject({ code: "EEXIST" });
+  expect(await fs.readFile(out, "utf8")).toBe(html);
+});
+
+it("비교 전에 보고서 경로, 항목 누락과 중복을 거른다", async () => {
+  for (const dest of ["", file("읽기/내역.html"), path.join(parent, "x.htm"), path.join(parent, "x.md")])
+    await expect(writeComparison(root, id, dest)).rejects.toThrow();
+  const out = path.join(parent, "확인.html");
+  for (const files of [[one, one], ["없는.md"], ["../기록.md"]])
+    await expect(writeComparison(root, id, out, files)).rejects.toThrow();
+  if (process.platform !== "win32") {
+    await fs.symlink(root, path.join(parent, "alias"));
+    await expect(
+      writeComparison(root, id, path.join(parent, "alias", "읽기", "확인.html")),
+    ).rejects.toThrow();
+  }
+  await expect(fs.stat(out)).rejects.toMatchObject({ code: "ENOENT" });
+});
+
+it("손상 백업이나 삭제된 노트는 상태만 기록하며 잠금을 표시한다", async () => {
+  await fs.writeFile(file(".notes/write.lock"), "held");
+  await fs.writeFile(backup(one), "위조된 기록");
+  await fs.writeFile(file(one), "읽어도 공개하지 않을 현재 내용");
+  await fs.unlink(file(two));
+  const out = path.join(parent, "비교.html");
+  const report = await writeComparison(root, id, out);
+  expect(report).toMatchObject({ count: 2, edited: 1, unavailable: 2, writeLock: true });
+  const html = await fs.readFile(out, "utf8");
+  expect(html).toContain("쓰기 잠금");
+  expect(html).not.toMatch(/위조된 기록|공개하지 않을|마지막 줄/);
 });

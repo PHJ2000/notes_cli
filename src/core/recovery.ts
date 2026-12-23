@@ -1,16 +1,38 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { sha256Hex } from "./fsutil.js";
-import { MAX_RESTORE_BYTES, originalBytes, readReceipt, source } from "./transaction.js";
+import { type Receipt, MAX_RESTORE_BYTES, originalBytes, readReceipt, source } from "./transaction.js";
 import { codeOf, directory, notePath, readBytes, under, writeNew } from "./vault.js";
 
 type OriginalState = "valid" | "missing" | "invalid";
 type NoteState = "original" | "applied" | "edited" | "missing" | "unreadable";
-type Finding = { file: string; backup: OriginalState; current: NoteState };
+export type Finding = { file: string; backup: OriginalState; current: NoteState };
+
+export const backupLabels = { valid: "정상", missing: "없음", invalid: "검증 실패" };
+export const currentLabels = {
+  original: "이미 원본",
+  applied: "적용 직후",
+  edited: "추가 편집",
+  missing: "없음",
+  unreadable: "확인 불가",
+};
+function selectFiles(receipt: Receipt, selected?: string[]) {
+  const filter = selected ? new Set(selected.map(notePath)) : null;
+  const entries = receipt.files.filter((item) => !filter || filter.has(item.file));
+  if (!entries.length || (filter && (filter.size !== selected?.length || filter.size !== entries.length)))
+    throw Error("중복 없이 해당 작업에 포함된 노트를 선택하세요.");
+
+  return entries;
+}
 
 // Read both sides independently. One missing note should not hide a damaged
 // backup or a later edit elsewhere in the same operation.
-export async function inspectRestore(root: string, id: string) {
+export async function scanRecovery(
+  root: string,
+  id: string,
+  selected?: string[],
+  view?: (item: Finding, original?: Buffer, live?: Buffer) => void,
+) {
   const receipt = await readReceipt(root, id);
   let writeLock = false;
   try {
@@ -22,26 +44,33 @@ export async function inspectRestore(root: string, id: string) {
   const items: Finding[] = [];
   let bytes = 0;
   let copyBytes = 0;
-  for (const item of receipt.files) {
+  for (const item of selectFiles(receipt, selected)) {
     let backup: OriginalState = "valid";
     let current: NoteState;
-    let length = 0;
+    let original: Buffer | undefined, live: Buffer | undefined;
     try {
-      length = (await originalBytes(root, id, item)).length;
-      copyBytes += length;
+      original = await originalBytes(root, id, item);
+      copyBytes += original.length;
     } catch (err) {
       backup = codeOf(err) === "ENOENT" ? "missing" : "invalid";
     }
     try {
-      const live = await source(root, item.file);
-      const digest = sha256Hex(live.bytes);
+      live = (await source(root, item.file)).bytes;
+      const digest = sha256Hex(live);
       current = digest === item.before ? "original" : digest === item.after ? "applied" : "edited";
-      if (current === "applied") bytes += length + live.bytes.length;
+      if (current === "applied") bytes += (original?.length ?? 0) + live.length;
     } catch (err) {
       current = codeOf(err) === "ENOENT" ? "missing" : "unreadable";
     }
-    items.push({ file: item.file, backup, current });
+    const finding = { file: item.file, backup, current };
+    items.push(finding);
+    view?.(finding, original, live);
   }
+  return { receipt, items, writeLock, bytes, copyBytes };
+}
+
+export async function inspectRestore(root: string, id: string) {
+  const { receipt, items, writeLock, bytes, copyBytes } = await scanRecovery(root, id);
   const verified = items.every((entry) => entry.backup === "valid");
   const safe = items.every((entry) => entry.current === "original" || entry.current === "applied");
   return {
@@ -57,15 +86,15 @@ export async function inspectRestore(root: string, id: string) {
   };
 }
 
-async function externalParent(root: string, input: string) {
-  if (!input.trim()) throw Error("복사본을 보관할 폴더를 지정하세요.");
+export async function externalParent(root: string, input: string) {
+  if (!input.trim()) throw Error("결과를 보관할 폴더를 지정하세요.");
   const dir = path.resolve(input);
   await directory(root);
   await directory(dir);
   const parent = await fs.realpath(dir);
   const rel = path.relative(await fs.realpath(root), parent);
   if (rel !== ".." && !rel.startsWith(".." + path.sep) && !path.isAbsolute(rel))
-    throw Error("복사본은 보관함 밖의 기존 폴더에만 만들 수 있습니다.");
+    throw Error("결과는 보관함 밖의 기존 폴더에만 만들 수 있습니다.");
   return parent;
 }
 
@@ -80,10 +109,7 @@ export async function copyOriginals(
 ) {
   const receipt = await readReceipt(root, id);
   const destination = await externalParent(root, parent);
-  const filter = selected ? new Set(selected.map(notePath)) : null;
-  const entries = receipt.files.filter((item) => !filter || filter.has(item.file));
-  if (!entries.length || (filter && (filter.size !== selected?.length || filter.size !== entries.length)))
-    throw Error("중복 없이 해당 작업에 포함된 노트를 선택하세요.");
+  const entries = selectFiles(receipt, selected);
 
   // Bound memory to one original at a time. Verify the whole selection before
   // creating a directory, then revalidate the bytes as they are copied.

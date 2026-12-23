@@ -3,7 +3,13 @@ import type { Command } from "commander";
 import { analyze } from "../../core/analysis.js";
 import { readBytes, readInternal } from "../../core/vault.js";
 import { subset, prepare } from "../../core/applier.js";
-import { copyOriginals, inspectRestore } from "../../core/recovery.js";
+import { writeComparison } from "../../report/recovery.js";
+import {
+  backupLabels as backup,
+  currentLabels as current,
+  copyOriginals,
+  inspectRestore,
+} from "../../core/recovery.js";
 import { locked, applyChanges, history, restore } from "../../core/transaction.js";
 import { stableJsonStringify } from "../../shared/stable.js";
 import { toPosixPath } from "../../core/paths.js";
@@ -82,25 +88,40 @@ export function registerApplyCommand(program: Command) {
     .description("원본으로 되돌릴 수 있는 노트를 확인합니다.")
     .option("--inspect", "백업과 현재 노트 상태를 파일별로 확인합니다. 쓰지 않습니다.")
     .option("--copy-to <folder>", "보관함 밖 기존 폴더에 원본 복사본을 새로 만듭니다. 기본은 미리보기입니다.")
-    .option("--file <path...>", "--copy-to에서 필요한 원본만 선택합니다.")
+    .option(
+      "--compare <path>",
+      "원본과 현재 노트의 차이를 보관함 밖 새 HTML 파일에 저장합니다. 본문 일부가 포함됩니다.",
+    )
+    .option("--file <path...>", "--copy-to 또는 --compare의 대상 노트를 선택합니다.")
     .option("--write", "검증 후 복원하거나 --copy-to로 지정한 곳에 복사합니다.")
     .action(
-      async (id: string, opts: { write?: boolean; inspect?: boolean; copyTo?: string; file?: string[] }) => {
+      async (
+        id: string,
+        opts: { write?: boolean; inspect?: boolean; compare?: string; copyTo?: string; file?: string[] },
+      ) => {
         const root = vaultOptions(program).vaultAbsPath;
+        if (opts.compare !== undefined) {
+          if (opts.write || opts.inspect || opts.copyTo !== undefined)
+            throw Error("--compare는 --write, --inspect, --copy-to와 함께 쓸 수 없습니다.");
+          const result = await writeComparison(root, id, opts.compare, opts.file?.map(toPosixPath));
+          output(
+            program,
+            "restore",
+            result,
+            [
+              `비교 보고서 · ${result.count}개 파일 · 추가 편집 ${result.edited}개 · 비교 불가 ${result.unavailable}개`,
+              result.path,
+              "본문 일부가 담긴 평문 파일입니다. 보관함은 변경하지 않았습니다.",
+            ].join("\n"),
+          );
+          return;
+        }
         if (opts.inspect && (opts.write || opts.copyTo !== undefined || opts.file))
           throw Error("--inspect는 다른 복원 옵션과 함께 쓸 수 없습니다.");
         if (opts.file && opts.copyTo === undefined)
-          throw Error("복원할 파일 선택은 --copy-to와 함께 사용하세요.");
+          throw Error("파일 선택은 --copy-to 또는 --compare와 함께 사용하세요.");
         if (opts.inspect) {
           const result = await inspectRestore(root, id);
-          const backup = { valid: "정상", missing: "없음", invalid: "검증 실패" };
-          const current = {
-            original: "이미 원본",
-            applied: "적용 직후",
-            edited: "추가 편집",
-            missing: "없음",
-            unreadable: "확인 불가",
-          };
           output(
             program,
             "restore",

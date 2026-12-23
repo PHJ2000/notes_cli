@@ -2,27 +2,16 @@ import type { Snapshot } from "./data.js";
 import { createReportIndex, reportCsv } from "./model.js";
 import { createLinkPicker } from "./linkPicker.js";
 import { boot } from "./client.js";
-import { css } from "./style.js";
+import { scriptData, header } from "./shell.js";
 export function render(data: Snapshot) {
-  const json = JSON.stringify(data)
-    .replaceAll("<", "\\u003c")
-    .replaceAll(">", "\\u003e")
-    .replaceAll("&", "\\u0026");
+  const json = scriptData(data);
   const escape = (str: string) =>
     str.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   const colors = ["#b94143", "#c2842f", "#7258ce"];
   const errors = data.items.filter((i) => i.level === "error").length;
   const manual = data.items.filter((i) => !i.repair).length;
   const gaps = data.notes.filter((n) => !n.to.length && !n.from.length).length;
-  return `<!doctype html><html lang="ko">
- <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
- <meta name="referrer" content="no-referrer">
- <title>매듭 · ${escape(data.name)} 검토 보고서</title><style>${css}</style></head>
- <body>
- <header><div class="wrap"><strong class="logo"><svg aria-hidden="true" viewBox="0 0 36 36"><g fill="none" stroke-width="5" transform="rotate(-45 18 18)"><rect x="1" y="11" width="21" height="14" rx="7" stroke="#8969e7"/><rect x="14" y="11" width="21" height="14" rx="7" stroke="#4f369f"/></g></svg>매듭</strong>
- <span class="crumb">보관함 점검</span>
- <span class="spacer"></span><button id="help" type="button">사용 안내</button>
+  return `${header(escape(data.name) + " 검토 보고서", "보관함 점검")} <span class="spacer"></span><button id="help" type="button">사용 안내</button>
  <button id="basket" class="primary" type="button">수정 목록 <span class="quantity">0</span></button></div></header>
  <main class="wrap">
  <div class="intro"><div><div class="eyebrow">검토 보고서</div><h1>${escape(data.name)}</h1>
