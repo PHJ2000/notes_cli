@@ -1,6 +1,7 @@
 import path from "node:path";
 import picomatch from "picomatch";
 import type { IndexFile, NotesConfig, ParsedNote, RunInfo } from "../shared/types.js";
+import { loadConfig } from "./config.js";
 import { readTextFileWithMeta } from "./fsutil.js";
 import { toPosixPath } from "./paths.js";
 import { parseNote } from "./parser.js";
@@ -8,6 +9,13 @@ import { resolveAllLinks } from "./resolver.js";
 import { under, walk, regular, safeRelative } from "./vault.js";
 
 export type ScanOptions = { rootForOutput: string };
+
+export async function scanConfiguredVault(root: string, rootForOutput: string) {
+  const config = await loadConfig(root);
+  const index = await scanVault(root, config, { rootForOutput });
+  return { config, index };
+}
+
 export async function scanVault(root: string, config: NotesConfig, options: ScanOptions): Promise<IndexFile> {
   const opts = { dot: true, nonegate: true, noext: true, nocase: process.platform === "win32" };
   const include = picomatch(config.project.include_globs, opts);

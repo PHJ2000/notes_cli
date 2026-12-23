@@ -7,6 +7,7 @@ import { copyOriginals, inspectRestore } from "../../core/recovery.js";
 import { locked, applyChanges, history, restore } from "../../core/transaction.js";
 import { stableJsonStringify } from "../../shared/stable.js";
 import { toPosixPath } from "../../core/paths.js";
+import { vaultOptions } from "../options.js";
 import { output } from "../output.js";
 
 type Choices = { dryRun?: boolean; file?: string[]; selection?: string };
@@ -55,7 +56,7 @@ export function registerApplyCommand(program: Command) {
     .option("--file <path...>", "선택한 보관함 상대 경로에만 적용합니다.")
     .option("--selection <json>", "보고서에서 내려받은 검토 목록을 사용합니다.")
     .action(async (opts: Choices) => {
-      const result = await runApply(path.resolve(program.opts().vault), opts);
+      const result = await runApply(vaultOptions(program).vaultAbsPath, opts);
       output(
         program,
         "apply",
@@ -67,7 +68,7 @@ export function registerApplyCommand(program: Command) {
     .command("history")
     .description("현재 보관함의 백업과 복원 내역을 조회합니다.")
     .action(async () => {
-      const items = await history(path.resolve(program.opts().vault));
+      const items = await history(vaultOptions(program).vaultAbsPath);
       output(
         program,
         "history",
@@ -85,7 +86,7 @@ export function registerApplyCommand(program: Command) {
     .option("--write", "검증 후 복원하거나 --copy-to로 지정한 곳에 복사합니다.")
     .action(
       async (id: string, opts: { write?: boolean; inspect?: boolean; copyTo?: string; file?: string[] }) => {
-        const root = path.resolve(program.opts().vault);
+        const root = vaultOptions(program).vaultAbsPath;
         if (opts.inspect && (opts.write || opts.copyTo !== undefined || opts.file))
           throw Error("--inspect는 다른 복원 옵션과 함께 쓸 수 없습니다.");
         if (opts.file && opts.copyTo === undefined)

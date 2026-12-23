@@ -2,8 +2,8 @@ import path from "node:path";
 import type { Command } from "commander";
 import { analyze } from "../../core/analysis.js";
 import { ensureNotesDir, writeJsonFile } from "../../core/fsutil.js";
-import { toPosixPath } from "../../core/paths.js";
 import { locked } from "../../core/transaction.js";
+import { vaultOptions } from "../options.js";
 import { output } from "../output.js";
 
 export async function runPlan(root: string, label: string) {
@@ -28,8 +28,8 @@ export function registerPlanCommand(program: Command) {
     .command("plan")
     .description("현재 원본을 다시 검사하고 적용 계획을 작성합니다.")
     .action(async () => {
-      const { vault } = program.opts();
-      const result = await runPlan(path.resolve(vault), toPosixPath(vault));
+      const { vault, vaultAbsPath, rootForOutput } = vaultOptions(program);
+      const result = await runPlan(vaultAbsPath, rootForOutput);
       output(
         program,
         "plan",

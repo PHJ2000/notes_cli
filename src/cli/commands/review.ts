@@ -5,7 +5,7 @@ import { snapshot } from "../../report/data.js";
 import { render } from "../../report/page.js";
 import { atomic, writeNew, MAX_REPORT } from "../../core/vault.js";
 import { ensureNotesDir } from "../../core/fsutil.js";
-import { toPosixPath } from "../../core/paths.js";
+import { vaultOptions } from "../options.js";
 import { output } from "../output.js";
 export async function review(root: string, label: string, outputFile?: string) {
   const a = await analyze(root, label);
@@ -36,8 +36,8 @@ export function registerReviewCommand(program: Command) {
     .description("오프라인 HTML에서 수정 후보, 연결과 태그를 검토합니다.")
     .option("--out <html>", "보관함 내부의 결과 폴더 대신 새 HTML 파일에만 씁니다.")
     .action(async (opts: { out?: string }) => {
-      const { vault } = program.opts();
-      const info = await review(path.resolve(vault), toPosixPath(vault), opts.out);
+      const { vaultAbsPath, rootForOutput } = vaultOptions(program);
+      const info = await review(vaultAbsPath, rootForOutput, opts.out);
       output(
         program,
         "review",

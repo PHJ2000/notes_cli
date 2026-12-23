@@ -1,6 +1,6 @@
+import { vaultOptions } from "../options.js";
 import { output } from "../output.js";
 import type { Command } from "commander";
-import path from "node:path";
 
 import { ensureNotesDir } from "../../core/fsutil.js";
 
@@ -16,8 +16,7 @@ export function registerInitCommand(program: Command): void {
     .command("init")
     .description("기존 보관함에 .notes 폴더를 만듭니다.")
     .action(async () => {
-      const opts = program.opts<{ vault: string; format: string }>();
-      const vaultAbsPath = path.resolve(opts.vault);
+      const { vaultAbsPath } = vaultOptions(program);
       const result = await runInit(vaultAbsPath);
       output(program, "init", result, `보관함  ${result.notesDir}`);
     });
